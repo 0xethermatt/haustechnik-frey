@@ -59,6 +59,19 @@ export default async function NewReportPage({ searchParams }: { searchParams: { 
   const [jobs, directory] = await Promise.all([loadJobOptions(supabase), loadDirectory(supabase)])
   const jobId = searchParams.auftrag && jobs.some((j) => j.id === searchParams.auftrag) ? searchParams.auftrag : null
 
+  // „Zuletzt“: Baustellen der letzten 7 Tage (eigene Zeiten bzw. selbst geschriebene Berichte), „Heute geplant“: zugewiesen mit Beginn heute
+  const today = berlinToday()
+  const since = addDays(today, -7)
+  const employeeId = ctx.employee?.id ?? null
+  const recentRows = employeeId
+    ? (await supabase.from('zeiteintraege').select('job_id, entry_date').eq('employee_id', employeeId).gte('entry_date', since).not('job_id', 'is', null).order('entry_date', { ascending: false }).limit(60)).data?.map((r) => r.job_id as string)
+    : (await supabase.from('arbeitsberichte').select('job_id, report_date').eq('created_by', ctx.userId).gte('report_date', since).order('report_date', { ascending: false }).limit(30)).data?.map((r) => r.job_id as string)
+  const recentJobIds = [...new Set(recentRows ?? [])].filter((id) => jobs.some((j) => j.id === id)).slice(0, 5)
+  const assignedIds = employeeId
+    ? new Set(((await supabase.from('auftragszuweisungen').select('job_id').eq('employee_id', employeeId)).data ?? []).map((a) => a.job_id as string))
+    : new Set<string>()
+  const plannedJobIds = jobs.filter((j) => j.start_date === today && assignedIds.has(j.id)).map((j) => j.id)
+
   return (
     <>
       <PageHeader title="Neuer Arbeitsbericht" back={{ href: '/intern', label: 'Zurück' }} />
@@ -76,6 +89,8 @@ export default async function NewReportPage({ searchParams }: { searchParams: { 
         currentEmployeeId={ctx.employee?.id ?? null}
         isOffice={ctx.isOffice}
         canEdit
+        recentJobIds={recentJobIds}
+        plannedJobIds={plannedJobIds}
       />
     </>
   )
