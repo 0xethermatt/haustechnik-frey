@@ -164,3 +164,46 @@ export async function deleteJob(jobId: string): Promise<ActionResult<{ reports: 
   revalidatePath('/intern', 'layout')
   return ok({ reports: res.reports, time_entries: res.time_entries, photos: res.photos, documents: res.documents ?? 0 })
 }
+
+export interface JobSearchHit extends JobOption {
+  /** false = Auftrag ist dem Benutzer noch nicht zugewiesen (wird beim Auswählen übernommen) */
+  assigned: boolean
+}
+
+/** Sucht offene Aufträge für alle Mitarbeiter (nur Titel, Kunde, Ort). Ohne SQL-Update leer. */
+export async function searchJobsAnywhere(query: string): Promise<ActionResult<JobSearchHit[]>> {
+  await requireSession()
+  const q = query.trim().slice(0, 100)
+  if (q.length < 2) return ok([])
+  const supabase = createClient()
+  const { data, error } = await supabase.rpc('auftraege_suchen', { p_query: q })
+  if (error) return ok([])
+  type Row = {
+    id: string; job_number: number; title: string; status: string; category: string; start_date: string
+    customer_id: string; customer_number: number; first_name: string | null; last_name: string | null; company_name: string | null
+    street: string | null; postal_code: string | null; city: string | null; assigned: boolean
+  }
+  return ok(
+    ((data ?? []) as unknown as Row[]).map((r) => ({
+      id: r.id,
+      job_number: r.job_number,
+      title: r.title,
+      status: r.status,
+      category: r.category,
+      start_date: r.start_date,
+      customer: { id: r.customer_id, customer_number: r.customer_number, first_name: r.first_name, last_name: r.last_name, company_name: r.company_name },
+      location: r.street && r.postal_code && r.city ? { street: r.street, postal_code: r.postal_code, city: r.city } : null,
+      assigned: r.assigned,
+    })),
+  )
+}
+
+/** Übernimmt einen offenen Auftrag (Zuweisung), damit der Mitarbeiter dort Berichte schreiben kann. */
+export async function joinJob(jobId: string): Promise<ActionResult<null>> {
+  await requireSession()
+  const supabase = createClient()
+  const { error } = await supabase.rpc('auftrag_beitreten', { p_job_id: jobId })
+  if (error) return fromDbError(error)
+  revalidatePath('/intern', 'layout')
+  return ok(null)
+}

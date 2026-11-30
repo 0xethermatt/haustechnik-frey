@@ -47,7 +47,27 @@ export default async function JobsPage({ searchParams }: { searchParams: { statu
   if (status) query = query.eq('status', status)
   else query = query.neq('status', 'abgerechnet')
   if (employeeId) query = query.eq('assignments.employee_id', employeeId)
-  if (q) query = query.ilike('title', `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
+  if (q) {
+    // Jedes Wort muss im Titel, im Kundennamen, im Ort oder in der Auftragsnummer vorkommen („Benz“ findet „Karl Benz“).
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5)
+    for (const w of words) {
+      const safe = w.replace(/[\\%_,()*"']/g, '')
+      if (!safe) continue
+      const like = `%${safe}%`
+      const [byCustomer, byPlace] = await Promise.all([
+        supabase.from('kunden').select('id').ilike('search_text', like).limit(300),
+        supabase.from('einsatzorte').select('id').or(`city.ilike.${like},street.ilike.${like}`).limit(300),
+      ])
+      const customerIds = (byCustomer.data ?? []).map((c) => c.id)
+      const placeIds = (byPlace.data ?? []).map((p) => p.id)
+      const number = /^(?:a-)?(\d{3,})$/.exec(safe)
+      const parts = [`title.ilike.${like}`]
+      if (customerIds.length) parts.push(`customer_id.in.(${customerIds.join(',')})`)
+      if (placeIds.length) parts.push(`service_location_id.in.(${placeIds.join(',')})`)
+      if (number) parts.push(`job_number.eq.${number[1]}`)
+      query = query.or(parts.join(','))
+    }
+  }
   const { data } = await query.order('start_date', { ascending: false }).limit(300)
   const jobs = (data ?? []) as unknown as JobRow[]
 

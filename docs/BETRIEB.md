@@ -29,7 +29,7 @@ Dieses Dokument liegt in einem öffentlichen Repository: **keine Passwörter, Sc
 ## 4. Wenn etwas nicht geht
 | Problem | Lösung |
 |---|---|
-| „Die Datenbank ist noch nicht auf dem neuesten Stand“ | Ein SQL-Update fehlt. Datei `supabase/updates/ALLE-UPDATES-2026-11-28.sql` im Supabase SQL Editor ausführen (beliebig oft ausführbar). Mit `supabase/pruefung-updates.sql` sieht man, was fehlt. |
+| „Die Datenbank ist noch nicht auf dem neuesten Stand“ | Ein SQL-Update fehlt. Datei `supabase/updates/ALLE-UPDATES-2026-11-30.sql` im Supabase SQL Editor ausführen (beliebig oft ausführbar). Mit `supabase/pruefung-updates.sql` sieht man, was fehlt. |
 | Neue Funktion fehlt oder Seite verhält sich seltsam nach einem Update | Handy-App neu laden; sonst vom Home-Bildschirm entfernen und neu hinzufügen. |
 | Nach einer Änderung läuft etwas nicht mehr | Vercel → Deployments → vorheriges Deployment → „Instant Rollback“ (Sekunden). Alternativ auf GitHub beim Pull Request „Revert“. |
 | Jemand kommt nicht mehr rein (Passwort vergessen) | In der App gibt es noch kein Zurücksetzen durch den Admin. In Supabase → Authentication → Users die Person öffnen und je nach Ansicht „Send password recovery“ oder ein neues Passwort setzen. Der Login darf nicht gelöscht werden. |

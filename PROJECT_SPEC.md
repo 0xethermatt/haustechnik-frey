@@ -165,6 +165,8 @@ same layout (real Excel time values, one employee per printed A4 page).
 
 **Backup runbook (28.11.2026).** Setup and restore steps: `docs/DATENBANK-SICHERUNG.md`. The restore script clears the migration-seeded `ortskuerzel` rows before loading the dump (otherwise a data-only restore into a migrated database fails on duplicate keys); the full round trip (dump → empty migrated DB → restore) was verified locally.
 
+**ADR-12 – Search for field staff (added 30.11.2026).** Employees only see jobs/customers they are assigned to (RLS), so typing a surname such as "Benz" did not find "Karl Benz" for a colleague who worked on the same customer. New security-definer functions `kunden_suchen` and `auftraege_suchen` (members only) search all active customers and open (not billed/archived) jobs by any word of name, company, place, street, job title and job number, tolerate typos (`pg_trgm` word similarity for words ≥ 4 letters) and return only name, place and job title. Choosing a job the user is not yet assigned to calls `auftrag_beitreten`, which adds the assignment (only for open jobs); only then do details, reports, photos and documents become visible. The job list and customer list pages also match every word across title, customer name, place and job number. The customer search falls back to the old behaviour until the SQL update is applied.
+
 **ADR-8 – Daily consistency checks are hints, not rules.** Flags: overlapping spans (error), missing times on past
 regular workdays (warning), absence with work time, > 10 h/day, break hint following ArbZG §4 thresholds (info),
 unsubmitted reports. **No** overtime, vacation balance or payroll calculation.

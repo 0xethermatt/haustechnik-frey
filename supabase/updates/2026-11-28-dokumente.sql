@@ -1,6 +1,6 @@
 -- Update 28.11.2026: Dokumente zu Aufträgen (beliebige Dateien) + Auftrag löschen berücksichtigt Dokumente.
 -- Beliebig oft ausführbar. Im Supabase SQL Editor komplett einfügen und „Run“ klicken. Erwartet: „Success. No rows returned“.
--- Voraussetzung: Updates 1 bis 4 (siehe ALLE-UPDATES-2026-11-28.sql) sind eingespielt.
+-- Voraussetzung: Updates 1 bis 4 (siehe ALLE-UPDATES-2026-11-30.sql) sind eingespielt.
 
 
 do $$

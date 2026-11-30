@@ -33,7 +33,10 @@ function escapeLike(q: string) {
   return q.replace(/[\\%_]/g, (c) => `\\${c}`)
 }
 
-/** Kundensuche: sichtbare Kunden (RLS) plus Treffer der Dublettenprüfung. */
+/**
+ * Kundensuche für alle Mitarbeiter: „Benz“ findet „Karl Benz“ (mehrere Wörter, Ort, Tippfehler). Treffer, die der
+ * Benutzer sonst nicht sehen dürfte, kommen nur mit Name und Ort („Bestandskunde“).
+ */
 export async function searchCustomers(query: string): Promise<ActionResult<CustomerHit[]>> {
   await requireSession()
   const q = query.trim().toLowerCase().slice(0, 100)
@@ -43,6 +46,32 @@ export async function searchCustomers(query: string): Promise<ActionResult<Custo
   const isPhone = /^[\d\s/+()-]+$/.test(q) && digits.length >= 4
   const term = isPhone ? digits : q
 
+  const found = await supabase.rpc('kunden_suchen', { p_query: term })
+  if (!found.error) {
+    const rows = (found.data ?? []) as unknown as DuplicateHit[]
+    const { data: vis } = rows.length ? await supabase.from('kunden').select('id').in('id', rows.map((r) => r.id)) : { data: [] }
+    const visible = new Set((vis ?? []).map((v) => v.id))
+    return ok(
+      rows.map((d) => ({
+        id: d.id,
+        customer_number: d.customer_number,
+        name: d.display_name,
+        place: [d.postal_code, d.city].filter(Boolean).join(' '),
+        limited: !visible.has(d.id),
+        locations: d.einsatzorte,
+      })),
+    )
+  }
+  // Datenbank-Update „Suche“ noch nicht eingespielt: bisherige Suche verwenden.
+  return legacySearchCustomers(supabase, q, term, digits)
+}
+
+async function legacySearchCustomers(
+  supabase: ReturnType<typeof createClient>,
+  q: string,
+  term: string,
+  digits: string,
+): Promise<ActionResult<CustomerHit[]>> {
   const [visible, duplicates] = await Promise.all([
     supabase
       .from('kunden')

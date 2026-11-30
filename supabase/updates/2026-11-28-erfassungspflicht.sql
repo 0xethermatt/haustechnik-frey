@@ -1,6 +1,6 @@
 -- Update 28.11.2026 (2): Mitarbeiter ohne Erfassungspflicht (z. B. Inhaber, der auf Papier schreibt).
 -- Beliebig oft ausführbar. Im Supabase SQL Editor komplett einfügen und „Run“ klicken. Erwartet: „Success. No rows returned“.
--- Voraussetzung: Update „Arbeitstag automatisch“ ist eingespielt (siehe ALLE-UPDATES-2026-11-28.sql).
+-- Voraussetzung: Update „Arbeitstag automatisch“ ist eingespielt (siehe ALLE-UPDATES-2026-11-30.sql).
 
 alter table public.mitarbeiter add column if not exists requires_time_tracking boolean not null default true;
 
