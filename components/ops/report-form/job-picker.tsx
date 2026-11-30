@@ -15,7 +15,7 @@ import type { JobCategory, JobStatus } from '@/lib/ops/domain/types'
 import type { JobOption } from '@/lib/ops/data/common'
 import { cn, customerName, formatAddress, formatJobNumber } from '@/lib/ops/utils'
 import { checkDuplicates, createCustomer, searchCustomers, type CustomerHit, type DuplicateHit } from '@/app/(ops)/intern/(app)/kunden/actions'
-import { quickCreateJob } from '@/app/(ops)/intern/(app)/auftraege/actions'
+import { joinJob, quickCreateJob, searchJobsAnywhere, type JobSearchHit } from '@/app/(ops)/intern/(app)/auftraege/actions'
 
 type Step = 'pick' | 'customer' | 'new-customer' | 'job'
 
@@ -73,17 +73,76 @@ export function JobPicker({
   const selected = allJobs.find((j) => j.id === value) ?? null
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return allJobs.slice(0, 50)
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    if (!words.length) return allJobs.slice(0, 50)
     return allJobs
-      .filter((j) =>
-        [j.title, j.customer ? customerName(j.customer) : '', j.location?.city ?? '', j.location?.street ?? '', String(j.job_number)]
+      .filter((j) => {
+        const haystack = [j.title, j.customer ? customerName(j.customer) : '', j.location?.city ?? '', j.location?.street ?? '', String(j.job_number), `a-${j.job_number}`]
           .join(' ')
           .toLowerCase()
-          .includes(q),
-      )
+        return words.every((w) => haystack.includes(w))
+      })
       .slice(0, 50)
   }, [allJobs, query])
+
+  // Zusätzlich offene Aufträge suchen, die dem Benutzer noch nicht zugewiesen sind („Benz“ findet „Karl Benz“).
+  const debouncedQuery = useDebounced(query, 300)
+  const [serverHits, setServerHits] = useState<JobSearchHit[]>([])
+  useEffect(() => {
+    let cancelled = false
+    if (debouncedQuery.trim().length < 2) {
+      setServerHits([])
+      return
+    }
+    searchJobsAnywhere(debouncedQuery)
+      .then((res) => !cancelled && setServerHits(res.ok ? res.data : []))
+      .catch(() => !cancelled && setServerHits([]))
+    return () => {
+      cancelled = true
+    }
+  }, [debouncedQuery])
+  const extraHits = useMemo(
+    () => (query.trim().length < 2 ? [] : serverHits.filter((h) => !filtered.some((j) => j.id === h.id))),
+    [serverHits, filtered, query],
+  )
+  // Kunden ohne passenden offenen Auftrag direkt anbieten – so muss niemand einen vorhandenen Kunden neu anlegen.
+  const [customerHits, setCustomerHits] = useState<CustomerHit[]>([])
+  useEffect(() => {
+    let cancelled = false
+    if (debouncedQuery.trim().length < 2) {
+      setCustomerHits([])
+      return
+    }
+    searchCustomers(debouncedQuery)
+      .then((res) => !cancelled && setCustomerHits(res.ok ? res.data : []))
+      .catch(() => !cancelled && setCustomerHits([]))
+    return () => {
+      cancelled = true
+    }
+  }, [debouncedQuery])
+  const customersWithoutJob = useMemo(() => {
+    if (query.trim().length < 2) return []
+    const shown = new Set([...filtered, ...extraHits].map((j) => j.customer?.id).filter(Boolean))
+    return customerHits.filter((c) => !shown.has(c.id))
+  }, [customerHits, filtered, extraHits, query])
+  const [joining, setJoining] = useState<string | null>(null)
+  const chooseExtra = async (hit: JobSearchHit) => {
+    setJoining(hit.id)
+    try {
+      if (!hit.assigned) {
+        const res = await joinJob(hit.id)
+        if (!res.ok) return void toast.error(res.error)
+      }
+      const { assigned: _assigned, ...job } = hit
+      void _assigned
+      setExtraJobs((prev) => [job, ...prev.filter((e) => e.id !== job.id)])
+      select(job)
+    } catch {
+      toast.error('Keine Verbindung. Bitte erneut versuchen.')
+    } finally {
+      setJoining(null)
+    }
+  }
 
   const openSheet = () => {
     setStep('pick')
@@ -171,25 +230,67 @@ export function JobPicker({
                 </div>
               </div>
               <ul className="divide-y rounded-xl border">
-                {filtered.length === 0 ? (
-                  <li className="p-4 text-center text-sm text-muted-foreground">Kein passender Auftrag.</li>
-                ) : (
-                  filtered.map((job) => (
-                    <li key={job.id}>
-                      <button
-                        type="button"
-                        onClick={() => select(job)}
-                        className="flex w-full items-center gap-3 p-3 text-left active:bg-accent"
-                      >
-                        <JobSummary job={job} />
-                        <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
-                          {job.id === value ? <Check className="h-4 w-4 text-primary" /> : null}
-                          <Badge variant="muted">{JOB_STATUS_LABELS[job.status as JobStatus]}</Badge>
-                        </div>
-                      </button>
-                    </li>
-                  ))
-                )}
+                {filtered.length === 0 && extraHits.length === 0 && customersWithoutJob.length === 0 ? (
+                  <li className="p-4 text-center text-sm text-muted-foreground">
+                    Nichts gefunden. Bitte anders schreiben (z. B. nur den Nachnamen) – oder unten einen neuen Auftrag anlegen.
+                  </li>
+                ) : null}
+                {filtered.map((job) => (
+                  <li key={job.id}>
+                    <button
+                      type="button"
+                      onClick={() => select(job)}
+                      className="flex w-full items-center gap-3 p-3 text-left active:bg-accent"
+                    >
+                      <JobSummary job={job} />
+                      <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
+                        {job.id === value ? <Check className="h-4 w-4 text-primary" /> : null}
+                        <Badge variant="muted">{JOB_STATUS_LABELS[job.status as JobStatus]}</Badge>
+                      </div>
+                    </button>
+                  </li>
+                ))}
+                {extraHits.map((hit) => (
+                  <li key={hit.id}>
+                    <button
+                      type="button"
+                      disabled={joining !== null}
+                      onClick={() => chooseExtra(hit)}
+                      className="flex w-full items-center gap-3 p-3 text-left active:bg-accent disabled:opacity-60"
+                    >
+                      <JobSummary job={hit} />
+                      <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
+                        {joining === hit.id ? <Loader2 className="h-4 w-4 animate-spin" /> : hit.assigned ? null : <Badge variant="secondary">Übernehmen</Badge>}
+                        <Badge variant="muted">{JOB_STATUS_LABELS[hit.status as JobStatus]}</Badge>
+                      </div>
+                    </button>
+                  </li>
+                ))}
+                {customersWithoutJob.length > 0 ? (
+                  <li className="bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                    Kunden – Auftrag dafür anlegen
+                  </li>
+                ) : null}
+                {customersWithoutJob.map((c) => (
+                  <li key={c.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomer(c)
+                        setStep('job')
+                      }}
+                      className="flex w-full items-center gap-3 p-3 text-left active:bg-accent"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-medium">{c.name}</div>
+                        <div className="truncate text-sm text-muted-foreground">{c.place || 'Ohne Adresse'}</div>
+                      </div>
+                      <Badge variant="secondary" className="ml-auto shrink-0">
+                        Neuer Auftrag
+                      </Badge>
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
           ) : null}

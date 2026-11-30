@@ -4,8 +4,28 @@ Internal, invite-only operations app for field reports and time tracking, living
 Next.js website repository. Edison Handwerk stays the accounting/invoicing system; this platform is the operational data
 layer between field staff, office and accounting.
 
-> Status: **MVP implemented and verified locally** (unit, database/RLS and end-to-end tests green).
-> Not yet deployed: a Supabase project and Vercel environment variables are required (see [Deployment](#7-deployment-checklist)).
+> Status: **Version 1.0 released and in daily use (28.11.2026).** Live at `https://haustechnik-frey.de/intern`
+> (Supabase Free, Frankfurt; Vercel; nightly encrypted backup verified). Setup history: [Deployment](#7-deployment-checklist).
+> Operations: `docs/BETRIEB.md`, backup/restore: `docs/DATENBANK-SICHERUNG.md`, SQL updates: `supabase/updates/`.
+
+## Version 1.0 – scope and closing state (28.11.2026)
+
+**In scope and live:** customers/jobs/work reports with approval; time tracking with work day (one tap 8.5 h, vocational
+school 8 h flat for apprentices, automatic work day from shared reports); submission check ("Kontrolle") for the office;
+timesheet Excel in the existing layout; photos and documents per job; jobs/reports can be deleted (office; employees only
+their own empty jobs); staff who write on paper (owner) are excluded from reminders; invite-free account creation with
+start password; PWA with company logo; nightly encrypted backup.
+
+**Acceptance (business):** a full working week entered by the team; backup run green; Excel comparison with the old
+sheet by the owner's family; vocational-school entry, shared reports, deletion and permissions exercised in practice.
+
+**Known limits:** photos/documents are not part of the database backup; 1 GB storage on the free plan; no admin password
+reset in the app; invitation e-mails need custom SMTP (Resend) – accounts are created with a start password instead; a
+backup *restore drill* on the production backup was not performed (procedure verified locally, see §8).
+
+**Backlog for 1.1 (not built):** in-app help pages / quick guides; Edison customer import; Apple-Calendar link
+(plan vs. actual); backup of photos/documents; admin password reset; invitation/recovery e-mails via Resend; Friday
+default 8.5 h and the "*" timesheet column once clarified; collective report for large sites; restore drill.
 
 ---
 
@@ -144,6 +164,8 @@ same layout (real Excel time values, one employee per printed A4 page).
 **ADR-11 – Staff who do not track their own time (added 28.11.2026).** The owner prefers paper and enters his own hours in the office. `mitarbeiter.requires_time_tracking` (default true; checkbox "Erfasst Arbeitszeit und Berichte selbst" on the employee form) switches this off for a person: no "Fehlende Zeiten" on the dashboard/overview, never a problem in the submission check (shown as "Schreibt selbst" only when he appears in a report), no automatic work day from report hours (existing automatic days are removed on switching off, re-created on switching on). He can still be added to reports with hours, so job hours remain complete. Pages read `mitarbeiter` with `select('*')` so they keep working before the SQL update (missing column = tracking required).
 
 **Backup runbook (28.11.2026).** Setup and restore steps: `docs/DATENBANK-SICHERUNG.md`. The restore script clears the migration-seeded `ortskuerzel` rows before loading the dump (otherwise a data-only restore into a migrated database fails on duplicate keys); the full round trip (dump → empty migrated DB → restore) was verified locally.
+
+**ADR-12 – Search for field staff (added 30.11.2026).** Employees only see jobs/customers they are assigned to (RLS), so typing a surname such as "Benz" did not find "Karl Benz" for a colleague who worked on the same customer. New security-definer functions `kunden_suchen` and `auftraege_suchen` (members only) search all active customers and open (not billed/archived) jobs by any word of name, company, place, street, job title and job number, tolerate typos (`pg_trgm` word similarity for words ≥ 4 letters) and return only name, place and job title. Choosing a job the user is not yet assigned to calls `auftrag_beitreten`, which adds the assignment (only for open jobs); only then do details, reports, photos and documents become visible. The job list and customer list pages also match every word across title, customer name, place and job number. The customer search falls back to the old behaviour until the SQL update is applied.
 
 **ADR-8 – Daily consistency checks are hints, not rules.** Flags: overlapping spans (error), missing times on past
 regular workdays (warning), absence with work time, > 10 h/day, break hint following ArbZG §4 thresholds (info),
@@ -287,7 +309,7 @@ Storage files (future photos) are **not** covered by the current database backup
 
 ## 10. Future extensions (prepared, not built)
 
-Photos & signatures (Supabase Storage, per-report bucket with RLS) · AI voice-to-report (only after a DPA/EU-hosted
+Signatures (photos and documents are built, see ADR-8/10) · AI voice-to-report (only after a DPA/EU-hosted
 model decision; report payload is already structured JSON) · catalog search in the material editor · payroll Excel
 export from `mitarbeiter_tagesminuten` · Edison UGL export from `ApprovedWorkRecord` · vacation requests by employees ·
 background sync of offline drafts (current approach: local safeguard + explicit retry).

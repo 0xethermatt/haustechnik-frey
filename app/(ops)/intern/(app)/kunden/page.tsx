@@ -24,7 +24,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: { 
   if (q) {
     const digits = q.replace(/\D/g, '')
     const term = /^[\d\s/+()-]+$/.test(q) && digits.length >= 4 ? digits : q
-    query = query.ilike('search_text', `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
+    for (const w of term.split(/\s+/).filter(Boolean).slice(0, 5)) query = query.ilike('search_text', `%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
   }
   const { data } = await query.order('last_name', { nullsFirst: false }).order('company_name').limit(200)
   const customers = data ?? []
