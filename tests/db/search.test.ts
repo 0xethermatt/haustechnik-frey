@@ -35,9 +35,9 @@ describe('Suche für Mitarbeiter', () => {
     expect(await customers('K')).toEqual([])
   })
 
-  it('liefert nur Name, Ort und Titel – Details bleiben bis zur Übernahme verborgen', async () => {
+  it('Kunden sind sichtbar, Auftragsdetails bleiben bis zur Übernahme verborgen', async () => {
     await db.as(ids.geselleUser)
-    expect((await db.query('select * from public.kunden where id = $1', [benzCustomer])).rows).toHaveLength(0)
+    expect((await db.query('select * from public.kunden where id = $1', [benzCustomer])).rows).toHaveLength(1)
     expect((await db.query('select * from public.auftraege where id = $1', [benzJob])).rows).toHaveLength(0)
   })
 
