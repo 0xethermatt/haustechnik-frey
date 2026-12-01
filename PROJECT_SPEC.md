@@ -188,6 +188,10 @@ customer creates the job automatically (title "Kundendienst"); a new customer ne
 (`lib/ops/domain/customer-name.ts` splits name vs. company). Creating is always offered below the hits, and the duplicate
 check warns before a customer is created. Goal: fewer taps and no duplicate customers created by employees.
 
+**ADR-13 – Customer list is visible to all members.** `darf_kunde_sehen()` returns true for every active member, so
+employees see all customers and service locations (avoids duplicates and enables searching). Jobs, reports, time entries,
+photos and documents stay restricted to assigned/own jobs; only the office edits or archives customers.
+
 ## 4. Data model (summary)
 
 | Tabelle | Inhalt |

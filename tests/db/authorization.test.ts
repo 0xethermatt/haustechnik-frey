@@ -56,12 +56,13 @@ describe('Benutzer ohne Rolle', () => {
 })
 
 describe('Mitarbeiter', () => {
-  it('sieht nur zugewiesene Aufträge und deren Kunden', async () => {
+  it('sieht nur zugewiesene Aufträge, aber alle Kunden', async () => {
     await db.as(ids.geselleUser)
     const jobs = await db.query<{ id: string }>('select id from public.auftraege')
     expect(jobs.rows.map((r) => r.id)).toEqual([ids.jobA])
     const customers = await db.query<{ id: string }>('select id from public.kunden')
-    expect(customers.rows.map((r) => r.id)).toEqual([ids.customerA])
+    expect(customers.rows.map((r) => r.id)).toEqual(expect.arrayContaining([ids.customerA, ids.customerB]))
+    expect((await db.query('select id from public.arbeitsberichte where job_id = $1', [ids.jobB])).rows).toHaveLength(0)
   })
 
   it('sieht nur den eigenen Mitarbeiterdatensatz, Kollegen nur über das Verzeichnis (ohne Vertragsdaten)', async () => {
@@ -96,7 +97,7 @@ describe('Mitarbeiter', () => {
       ids.geselle,
     ])
     expect(assignment.rows).toHaveLength(1)
-    // Kunde B ist nun über den eigenen Auftrag sichtbar
+    // Kunde B ist über den eigenen Auftrag erst recht sichtbar
     const visible = await db.query('select id from public.kunden where id = $1', [ids.customerB])
     expect(visible.rows).toHaveLength(1)
   })
