@@ -68,6 +68,8 @@ export function ReportForm({
   currentEmployeeId,
   isOffice,
   canEdit,
+  recentJobIds,
+  plannedJobIds,
 }: {
   initial: ReportFormInitial
   jobs: JobOption[]
@@ -75,6 +77,10 @@ export function ReportForm({
   currentEmployeeId: string | null
   isOffice: boolean
   canEdit: boolean
+  /** zuletzt bearbeitete Baustellen (neueste zuerst) */
+  recentJobIds?: string[]
+  /** für heute geplante, dem Benutzer zugewiesene Baustellen */
+  plannedJobIds?: string[]
 }) {
   const router = useRouter()
   const [state, setState] = useState<ReportFormState>(initial.state)
@@ -343,6 +349,9 @@ export function ReportForm({
           disabled={locked}
           error={errors.job_id}
           showSchool={employees.find((e) => e.id === currentEmployeeId)?.employment_role === 'auszubildender'}
+          recentJobIds={recentJobIds}
+          plannedJobIds={plannedJobIds}
+          autoOpen={initial.isNew && !initial.state.job_id}
           onChange={(job) => update((s) => ({ ...s, job_id: job.id }))}
         />
         <div className="mt-3 flex items-center gap-2">

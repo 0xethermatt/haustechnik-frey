@@ -182,6 +182,12 @@ No UGL/Excel format is generated until real specs/sample files exist.
 **ADR-11 – No external AI or tracking in the internal app.** The website's analytics, speed insights and AI chat are
 not loaded under `/intern`; `/intern` is `noindex` and disallowed in `robots.txt`.
 
+**ADR-12 – One search field for site and customer selection.** The report form opens a single sheet ("Wo warst du?") with
+one search field over jobs and customers, "Zuletzt" (own last sites) and "Heute geplant" on top. Picking an existing
+customer creates the job automatically (title "Kundendienst"); a new customer needs only name/company plus optional place
+(`lib/ops/domain/customer-name.ts` splits name vs. company). Creating is always offered below the hits, and the duplicate
+check warns before a customer is created. Goal: fewer taps and no duplicate customers created by employees.
+
 ## 4. Data model (summary)
 
 | Tabelle | Inhalt |
