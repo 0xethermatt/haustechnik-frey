@@ -68,22 +68,20 @@
       "properties": {
         "number": {
           "type": "string",
-          "description": "Wird ignoriert – Nummern vergibt die Vorlage automatisch nach dem Standardkatalog."
+          "description": "Wird ignoriert – Nummern vergibt die Vorlage fortlaufend in der übergebenen Reihenfolge."
         },
         "title": {
           "type": "string",
           "minLength": 1,
-          "description": "Titel aus dem Standardkatalog verwenden. Abweichende Titel werden als Warnung gemeldet.",
+          "description": "Frei wählbar, so wie die Arbeit gegliedert ist (z. B. wie diktiert). Nur Abschnitte anlegen, für die es Material gibt.",
           "examples": [
             "Trinkwasserinstallation",
             "Abwasserinstallation",
-            "Sanitärobjekte & Armaturen",
+            "Heizraum – Trinkwasser (WW/KW/Speicherzulauf)",
+            "Heizung – Vorlauf/Rücklauf Innen-/Außeneinheit",
             "Befestigungsmaterial",
-            "Heizung / Fußbodenheizung",
-            "Wärmepumpe / Wärmeerzeuger",
             "Nachisolierungsarbeiten",
-            "Dicht- und Verbrauchsmaterial",
-            "Sonstiges"
+            "Fertigmontage"
           ]
         },
         "items": {

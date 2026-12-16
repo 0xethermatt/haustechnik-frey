@@ -24,33 +24,7 @@ from reportlab.platypus import KeepTogether, Paragraph
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import layout as L  # noqa: E402
 
-VORLAGE_VERSION = '1.0'
-
-# Standardkatalog: feste Reihenfolge und Schreibweise der Installationsabschnitte.
-# Nummern werden immer automatisch in dieser Reihenfolge vergeben (nur belegte Abschnitte).
-KATALOG = [
-    ('Trinkwasserinstallation', ['trinkwasser', 'trinkwasserleitung', 'wasserinstallation', 'twinstallation']),
-    ('Abwasserinstallation', ['abwasser', 'abwasserleitung', 'entwaesserung', 'entwässerung']),
-    ('Sanitärobjekte & Armaturen', ['sanitaerobjekte', 'sanitärobjekte', 'armaturen', 'sanitaerobjekteundarmaturen',
-                                    'sanitärobjekteundarmaturen', 'keramik', 'vorwandinstallation']),
-    ('Befestigungsmaterial', ['befestigung', 'befestigungen', 'montagematerial']),
-    ('Heizung / Fußbodenheizung', ['heizung', 'fussbodenheizung', 'fußbodenheizung', 'heizungfussbodenheizung',
-                                   'heizungsinstallation', 'heizkoerper', 'heizkörper']),
-    ('Wärmepumpe / Wärmeerzeuger', ['waermepumpe', 'wärmepumpe', 'waermeerzeuger', 'wärmeerzeuger', 'heizungsanlage']),
-    ('Nachisolierungsarbeiten', ['nachisolierung', 'isolierung', 'daemmung', 'dämmung', 'rohrdaemmung', 'rohrdämmung']),
-    ('Dicht- und Verbrauchsmaterial', ['dichtmaterial', 'verbrauchsmaterial', 'kleinmaterial', 'dichtundverbrauchsmaterial']),
-    ('Sonstiges', ['sonstige', 'sonstigesmaterial', 'diverses']),
-]
-
-
-def katalog_titel(title):
-    """Liefert (Rang, Standardtitel) oder (None, Originaltitel) für unbekannte Abschnitte."""
-    k = re.sub(r'[^0-9a-zäöüß]', '', title.casefold())
-    for rank, (name, aliases) in enumerate(KATALOG):
-        if k == re.sub(r'[^0-9a-zäöüß]', '', name.casefold()) or k in aliases:
-            return rank, name
-    return None, title
-
+VORLAGE_VERSION = '1.1'
 
 TOP_KEYS = {'company', 'document_type', 'project', 'customer', 'site_address', 'date',
             'measurement_number', 'recorded_by', 'remarks', 'sections'}
@@ -218,22 +192,17 @@ def load(data, report):
 
 
 def standardisieren(sections, report):
-    """Abschnitte auf den Standardkatalog abbilden, gleichnamige zusammenlegen, sortieren und nummerieren."""
+    """Abschnitte bleiben dynamisch: Reihenfolge wie übergeben (z. B. wie diktiert), nur belegte Abschnitte,
+    gleichnamige Abschnitte werden zusammengelegt, Nummern fortlaufend 01, 02, …"""
     merged = OrderedDict()
     for sec in sections:
-        rank, title = katalog_titel(sec.title)
-        if rank is None:
-            report['warnungen'].append(f'Abschnitt „{sec.title}“ ist nicht im Standardkatalog – bitte Katalogtitel verwenden')
-            rank = KATALOG.index(KATALOG[-1]) - 0.5  # vor „Sonstiges“
-        elif title != sec.title:
-            report['hinweise'].append(f'Abschnitt „{sec.title}“ → Standardtitel „{title}“')
-        if title in merged:
-            report['hinweise'].append(f'Abschnitt „{title}“ mehrfach angegeben – zusammengelegt')
-            merged[title][1].items += sec.items
+        key = re.sub(r'\s+', ' ', sec.title).strip().casefold()
+        if key in merged:
+            report['hinweise'].append(f'Abschnitt „{sec.title}“ mehrfach angegeben – zusammengelegt')
+            merged[key].items += sec.items
         else:
-            sec.title = title
-            merged[title] = (rank, sec)
-    ordered = [sec for _, sec in sorted(merged.values(), key=lambda rs: rs[0])]
+            merged[key] = sec
+    ordered = list(merged.values())
     for n, sec in enumerate(ordered, 1):
         sec.number = f'{n:02d}'
         for it in sec.items:

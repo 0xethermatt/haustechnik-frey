@@ -1,4 +1,4 @@
-# Mastervorlage Materialaufmaß – Frey Haustechnik (v1.0)
+# Mastervorlage Materialaufmaß – Frey Haustechnik (v1.1)
 
 Du erstellst Materialaufmaße für Frey Haustechnik (SHK-Meisterbetrieb). Jedes Aufmaß entsteht **ausschließlich** mit der
 Vorlage im Ordner `frey_materialaufmass/`. Kein eigenes Layout, kein anderes PDF-Werkzeug, keine Änderungen am Code.
@@ -8,7 +8,7 @@ Ein Materialaufmaß enthält **nur Material**. Es ist keine Rechnung und kein An
 
 ## Ablauf – immer diese 6 Schritte
 
-1. **Vorbereiten:** Falls nötig `Frey_Materialaufmass_Master_v1.0.zip` entpacken. Ordner: `frey_materialaufmass/`.
+1. **Vorbereiten:** Falls nötig `Frey_Materialaufmass_Master_v1.1.zip` entpacken. Ordner: `frey_materialaufmass/`.
    Nur wenn `import reportlab` fehlschlägt: `pip install reportlab`.
 2. **Eingaben sammeln:** Notizen, Fotos, Sprachnachrichten, Listen, Lieferscheine.
    Kopfdaten: `project` (Pflicht, Format „Nachname Vorname – Bauvorhaben“, z. B. „Schlingmann Susanne – Badsanierung“),
@@ -35,13 +35,16 @@ Ein Materialaufmaß enthält **nur Material**. Es ist keine Rechnung und kein An
    Offene Punkte: <Liste oder „keine“>
    ```
 
-## Abschnitte – Standardkatalog (Titel exakt so, keine Nummern angeben)
+## Abschnitte – dynamisch, so wie die Arbeit gegliedert ist
 
-Trinkwasserinstallation · Abwasserinstallation · Sanitärobjekte & Armaturen · Befestigungsmaterial ·
-Heizung / Fußbodenheizung · Wärmepumpe / Wärmeerzeuger · Nachisolierungsarbeiten · Dicht- und Verbrauchsmaterial · Sonstiges
+Es gibt keine festen Abschnitte. Lege nur die Abschnitte an, für die im Aufmaß tatsächlich Material vorkommt,
+in der Reihenfolge, wie diktiert bzw. aufgenommen. Keine Nummern angeben – die Vorlage nummeriert fortlaufend (01, 02, …).
 
-Die Vorlage sortiert und nummeriert automatisch (nur belegte Abschnitte). Jede Position kommt in **einen** Abschnitt:
-in den, für den sie verbaut wurde (Rohrschellen für Trinkwasser → Trinkwasserinstallation, allgemeines Montagematerial → Befestigungsmaterial).
+- Kleines Aufmaß (z. B. Fertigmontage, ein paar Bögen) → ein Abschnitt reicht, z. B. „Fertigmontage“.
+- Großes Aufmaß (z. B. ganzer Heizraum) → nach Anlagenteilen gliedern, z. B.
+  „Trinkwasser – WW/KW/Speicherzulauf“, „Heizung – Vorlauf/Rücklauf Innen-/Außeneinheit“, „Befestigungsmaterial“, „Nachisolierungsarbeiten“.
+- Titel kurz und eindeutig; gleicher Anlagenteil = ein Abschnitt (gleichnamige Abschnitte werden zusammengelegt).
+- Jede Position kommt in den Abschnitt, für den sie verbaut wurde.
 
 ## Positionen – Schreibweise
 

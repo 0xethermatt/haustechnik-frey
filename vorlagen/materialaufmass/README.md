@@ -8,7 +8,7 @@ Daten kommen als JSON, das Design steckt ausschließlich in `layout.py`. Neue Ba
 ## Mastervorlage für Agenten
 
 Für Agenten gibt es **ein** Paket, das immer gleich ausgeführt wird:
-`dist/Frey_Materialaufmass_Master_v1.0.zip` (Code, Schrift, Logo, Schema, Beispiel, `MASTER-ANWEISUNG.md`, `SKILL.md`).
+`dist/Frey_Materialaufmass_Master_v1.1.zip` (Code, Schrift, Logo, Schema, Beispiel, `MASTER-ANWEISUNG.md`, `SKILL.md`).
 
 - **ChatGPT / Custom GPT:** Inhalt von `MASTER-ANWEISUNG.md` in die *Instructions* kopieren, ZIP als *Knowledge* hochladen, *Code Interpreter* einschalten.
 - **Claude:** ZIP als Skill hochladen (enthält `SKILL.md`) oder `MASTER-ANWEISUNG.md` als Projektanweisung + ZIP als Projektdatei.
@@ -65,11 +65,8 @@ Standard-Dateiname: `Materialaufmass_<Bauvorhaben>_<JJJJ-MM-TT>[_<Aufmaßnummer>
 
 ## Regeln, die automatisch umgesetzt werden
 
-- **Standardkatalog** (feste Reihenfolge): Trinkwasserinstallation · Abwasserinstallation · Sanitärobjekte & Armaturen ·
-  Befestigungsmaterial · Heizung / Fußbodenheizung · Wärmepumpe / Wärmeerzeuger · Nachisolierungsarbeiten ·
-  Dicht- und Verbrauchsmaterial · Sonstiges. Kurzformen („Heizung“, „Isolierung“ …) werden auf den Standardtitel gebracht,
-  doppelte Abschnitte zusammengelegt, unbekannte Titel als Warnung gemeldet (stehen vor „Sonstiges“).
-- Nummern vergibt immer die Vorlage, fortlaufend nach Katalog; Abschnitte ohne Positionen werden nicht angezeigt.
+- **Dynamische Abschnitte:** Titel frei, Reihenfolge wie übergeben, nur belegte Abschnitte, gleichnamige werden zusammengelegt,
+  Nummern fortlaufend 01, 02, … (vergibt immer die Vorlage).
 - Einheiten werden vereinheitlicht (`stk`/`Stück` → `Stk.`, `lfm` → `m`, `paket` → `Pkg.` …), Dimensionen ebenso (`20mm` → `20 mm`, `DN50` → `DN 50`).
 - **Gesamtliste:** zusammengefasst wird nur bei gleicher Bezeichnung, gleicher Dimension, gleicher Einheit und gleichem Fabrikat/Artikelnummer.
   Unterschiedliche Dimensionen bleiben immer getrennt; ähnliche Schreibweisen werden nicht zusammengeführt, sondern als Warnung gemeldet.
