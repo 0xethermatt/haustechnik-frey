@@ -444,12 +444,12 @@
 
     // OAuth server configuration
     "oauth_server": {
-      // Enable OAuth server functionality
-      "enabled": false,
-      // Path for OAuth consent flow UI
+      // Enable OAuth server functionality (MCP-Zugang für ChatGPT, siehe docs/MCP-CHATGPT.md)
+      "enabled": true,
+      // Path for OAuth consent flow UI (relativ zur Site URL, die auf /intern endet)
       "authorization_url_path": "/oauth/consent",
       // Allow dynamic client registration
-      "allow_dynamic_registration": false
+      "allow_dynamic_registration": true
     }
   },
 

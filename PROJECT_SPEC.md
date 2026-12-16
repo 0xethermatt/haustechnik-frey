@@ -196,6 +196,14 @@ photos and documents stay restricted to assigned/own jobs; only the office edits
 through a dedicated Büro-role user (RLS and DB checks apply, changes appear in the audit log). Basic-auth login of the
 user named "KI-Agent" (role office; other accounts are rejected), table/RPC whitelist, no deletes, no user management. See `docs/KI-AGENT.md`.
 
+**ADR-15 – Read-only MCP server for ChatGPT Business (added 16.12.2026).** `POST /api/mcp` (Streamable HTTP, stateless, JSON
+responses) offers read-only tools for customers, jobs, reports, materials and time entries (`lib/ops/mcp`), built on the
+existing REST layer (`lib/ops/agent`: table whitelist, query builder, limit cap). Authentication is OAuth 2.1 (PKCE, dynamic
+client registration) with **Supabase Auth as authorization server**; the consent page is `/intern/oauth/consent`; metadata at
+`/.well-known/oauth-protected-resource[/api/mcp]`. The access token is the user's own Supabase token, so roles and RLS apply
+unchanged, no service key and no secrets in code. Known limit: the token itself is a normal user token (Supabase has no custom
+scopes); read-only is enforced by the offered tools. Setup: `docs/MCP-CHATGPT.md`.
+
 ## 4. Data model (summary)
 
 | Tabelle | Inhalt |

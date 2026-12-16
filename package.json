@@ -17,7 +17,8 @@
     "dev:ops-css": "tailwindcss -c tailwind.ops.config.ts -i styles/ops.src.css -o \"app/(ops)/ops.generated.css\" --watch",
     "predev": "npm run build:ops-css",
     "prebuild": "npm run build:ops-css",
-    "postbuild": "node scripts/check-site-css.cjs"
+    "postbuild": "node scripts/check-site-css.cjs",
+    "test:mcp": "node tests/e2e/mcp-flow.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.82.0",
@@ -47,6 +48,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^22.20.5",
     "@types/react": "^18",
     "@types/react-dom": "^18",

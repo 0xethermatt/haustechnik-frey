@@ -44,8 +44,19 @@ export async function readJsonBody(req: NextRequest): Promise<{ ok: true; body: 
   }
 }
 
-/** Reicht die Anfrage mit dem Agent-Token an die Datenbank weiter. Zeilenrechte und Prüfregeln gelten wie im Büro. */
-export async function forwardToDatabase(token: string, path: string, query: URLSearchParams, method: 'GET' | 'POST' | 'PATCH', body?: unknown) {
+/** Ergebnis einer Datenbankabfrage mit dem Token eines Benutzers (RLS und Prüfregeln gelten). */
+export interface DatabaseResult {
+  status: number
+  body: string
+}
+
+export async function queryDatabase(
+  token: string,
+  path: string,
+  query: URLSearchParams,
+  method: 'GET' | 'POST' | 'PATCH',
+  body?: unknown,
+): Promise<DatabaseResult> {
   const qs = query.toString()
   const res = await fetch(`${supabaseUrl()}/rest/v1/${path}${qs ? `?${qs}` : ''}`, {
     method,
@@ -59,8 +70,13 @@ export async function forwardToDatabase(token: string, path: string, query: URLS
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: 'no-store',
   })
-  const text = await res.text()
-  return new NextResponse(text || null, {
+  return { status: res.status, body: await res.text() }
+}
+
+/** Reicht die Anfrage mit dem Agent-Token an die Datenbank weiter. Zeilenrechte und Prüfregeln gelten wie im Büro. */
+export async function forwardToDatabase(token: string, path: string, query: URLSearchParams, method: 'GET' | 'POST' | 'PATCH', body?: unknown) {
+  const res = await queryDatabase(token, path, query, method, body)
+  return new NextResponse(res.body || null, {
     status: res.status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   })
