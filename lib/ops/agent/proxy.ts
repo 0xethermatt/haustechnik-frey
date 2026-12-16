@@ -12,11 +12,12 @@ export function isReadonlyTable(name: string): boolean {
   return AGENT_READONLY_TABLES.includes(name)
 }
 
-/** Liest „Authorization: Basic base64(E-Mail:Passwort)“. */
+/** Liest „Basic base64(E-Mail:Passwort)“ oder „Bearer E-Mail:Passwort“ (für Custom GPT Actions). */
 export function parseBasicAuth(header: string | null): { email: string; password: string } | null {
-  const match = /^Basic\s+(.+)$/i.exec(header ?? '')
+  const match = /^(Basic|Bearer)\s+(.+)$/i.exec(header ?? '')
   if (!match) return null
-  const decoded = Buffer.from(match[1].trim(), 'base64').toString('utf8')
+  const raw = match[2].trim()
+  const decoded = match[1].toLowerCase() === 'basic' ? Buffer.from(raw, 'base64').toString('utf8') : raw
   const i = decoded.indexOf(':')
   if (i < 1 || i === decoded.length - 1) return null
   return { email: decoded.slice(0, i).trim().toLowerCase(), password: decoded.slice(i + 1) }

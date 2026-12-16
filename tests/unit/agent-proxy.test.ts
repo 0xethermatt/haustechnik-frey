@@ -13,7 +13,8 @@ describe('Agent-Schnittstelle', () => {
   it('liest Basic-Auth und lehnt Unbrauchbares ab', () => {
     const enc = (v: string) => `Basic ${Buffer.from(v).toString('base64')}`
     expect(parseBasicAuth(enc('Agent@Frey.de:pa:ss'))).toEqual({ email: 'agent@frey.de', password: 'pa:ss' })
-    for (const h of [null, 'Bearer abc', enc('nur-name'), enc('name:'), enc(':pw')]) expect(parseBasicAuth(h)).toBeNull()
+    expect(parseBasicAuth('Bearer Agent@Frey.de:pa:ss')).toEqual({ email: 'agent@frey.de', password: 'pa:ss' })
+    for (const h of [null, 'Bearer abc', 'Token a:b', enc('nur-name'), enc('name:'), enc(':pw')]) expect(parseBasicAuth(h)).toBeNull()
   })
 
   it('baut Filter, begrenzt das Limit und erkennt fehlende Filter', () => {
