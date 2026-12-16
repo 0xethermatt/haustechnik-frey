@@ -192,6 +192,10 @@ check warns before a customer is created. Goal: fewer taps and no duplicate cust
 employees see all customers and service locations (avoids duplicates and enables searching). Jobs, reports, time entries,
 photos and documents stay restricted to assigned/own jobs; only the office edits or archives customers.
 
+**ADR-14 – Agent API as a Büro user (exception to ADR-11).** `/api/agent/v1` lets an external agent read and edit data
+through a dedicated Büro-role user (RLS and DB checks apply, changes appear in the audit log). Basic-auth login of the
+user named "KI-Agent" (role office; other accounts are rejected), table/RPC whitelist, no deletes, no user management. See `docs/KI-AGENT.md`.
+
 ## 4. Data model (summary)
 
 | Tabelle | Inhalt |
