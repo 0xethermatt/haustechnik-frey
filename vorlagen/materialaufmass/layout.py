@@ -14,7 +14,8 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
-from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import (BaseDocTemplate, Frame, FrameBreak, KeepTogether, PageTemplate, Paragraph, Spacer, Table,
+                                TableStyle)
 
 _HERE = Path(__file__).resolve().parent
 ASSETS = next(p for p in (_HERE / 'assets', _HERE.parent / 'assets') if (p / 'logo-mark.svg').exists())
@@ -42,8 +43,11 @@ FIRMA = {
 }
 
 # Spaltenbreiten
-COLS_SECTION = [CONTENT_W - 64 * mm, 34 * mm, 30 * mm]
-COLS_TOTAL = [CONTENT_W - 82 * mm, 34 * mm, 30 * mm, 18 * mm]
+COLS_SECTION = [13 * mm, CONTENT_W - 75 * mm, 34 * mm, 28 * mm]
+COLS_TOTAL = [CONTENT_W - 88 * mm, 34 * mm, 28 * mm, 26 * mm]
+# Blöcke bis KEEP_MAX Höhe bleiben zusammen; größere beginnen auf der laufenden Seite, wenn mind. MIN_START frei ist
+KEEP_MAX = 75 * mm
+MIN_START = 45 * mm
 
 _fonts_done = False
 
@@ -199,6 +203,18 @@ def draw_mark(c, x, y_top, height):
 
 
 # ---------- Dokument ----------
+class Block(KeepTogether):
+    """Überschrift + Tabelle: kleine Blöcke nie getrennt, große ohne Leerseiten fortlaufend (Kopfzeile wiederholt sich)."""
+
+    def split(self, aW, aH):
+        if getattr(self, '_wrapInfo', None) != (aW, aH):
+            self.wrap(aW, aH)
+        content = self._content[:]
+        if self._H > aH and (self._H <= KEEP_MAX or aH < MIN_START):
+            content.insert(0, FrameBreak())
+        return content
+
+
 def make_doc(out, **meta):
     """A4-Dokument mit einem Satzspiegel ohne Innenabstand (Tabellen schließen bündig ab)."""
     doc = BaseDocTemplate(str(out), pagesize=PAGE, leftMargin=MARGIN_L, rightMargin=MARGIN_R,

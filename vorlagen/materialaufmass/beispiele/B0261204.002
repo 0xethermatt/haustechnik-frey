@@ -1,0 +1,68 @@
+KOP          70006     PASCHLINGMANN    SCHLINGMANN SUSANNE - BAD MATERIAL                SCHLING-01     00000000EUR04.00Frey Haustechnik                        20261204                               
+POA00000000010000000001MER20          00000007000Metallverbundrohr Mepla 20 x 2.50mm                                                                              01.01.001          H M                
+POT00000000010000000001Material - Mepla-Rohre |                                                                                                                   01.01.001                             
+POA00000000020000000002MEW20K         00000008000Winkel Mepla 20mm                                                                                                01.02.001          H ST               
+POT00000000020000000002Material - Mepla-Pressfittings |                                                                                                           01.02.001                             
+POA00000000030000000003MEKU20K        00000004000Kupplung Mepla 20mm                                                                                              01.02.002          H ST               
+POA00000000040000000004MET20K         00000002000T-Stueck Mepla 20mm                                                                                              01.02.003          H ST               
+POA00000000050000000005MEU2620A       00000006000Uebergang Mepla 26mm x 3/4" AG                                                                                   01.02.004          H ST               
+POA00000000060000000006MEU2015A       00000002000Uebergang Mepla 20mm x 1/2" AG                                                                                   01.02.005          H ST               
+POA00000000070000000007MEW2620        00000002000Uebergangswinkel Mepla 26mm x 3/4" AG                                                                            01.02.006          H ST               
+POT00000000070000000007PRUEFEN 01.08: Gesucht 26 x 1/2 AG 90 Grad; Platzhalter 26 x 3/4 AG, unbedingt tauschen                                                    01.02.006                             
+POA00000000080000000008290M15         00000003000Stopfen 1/2"                                                                                                     01.03.001          H ST               
+POT00000000080000000008Material - Rotguss- und Gewindefittings |                                                                                                  01.03.001                             
+POA00000000090000000009HVR1530D       00000001000Hahnverlaengerung 1/2" x 30mm DVGW                                                                               01.03.002          H ST               
+POA00000000100000000010309015         00000001000Winkel Rotguss i/i 90 Grad 1/2"                                                                                  01.03.003          H ST               
+POA00000000110000000011HVR1540D       00000001000Hahnverlaengerung 1/2" x 40mm DVGW                                                                               01.03.004          H ST               
+POA00000000120000000012HBLUEUPK       00000001000Unterputzkorper Hansabluebox DN 15                                                                               01.04.001          H ST               
+POT00000000120000000012Material - Sanitaer-Einbauteile | PRUEFEN 01.13: DN15 ohne Vorabsperrung angenommen; Lieferschein                                          01.04.001                             
+POA00000000130000000013TRWWZEVO20K    00000001000Wohnungs-Wasserzahler TRINNITY                                                                                   01.04.002          H ST               
+POT00000000130000000013PRUEFEN 01.14: normaler KW-Zaehler als Platzhalter; Lieferschein                                                                           01.04.002                             
+POA00000000140000000014GERS90         00000001000Geberit Rohbauset f.CleanLine Duschrinne                                                                         01.04.003          H ST               
+POT00000000140000000014PRUEFEN 02.05: Rohbauset DN40 flach 65-90mm; Set pruefen; Lieferschein                                                                     01.04.003                             
+POA00000000150000000015GEDR6090D      00000001000Geberit Duschrinne CleanLine60 L=30-90cm                                                                         01.04.004          H ST               
+POT00000000150000000015PRUEFEN 02.06: CleanLine60 30-90cm angenommen; ggf. Set, nicht doppelt; Lieferschein                                                       01.04.004                             
+POA00000000160000000016KONFIX50       00000001000Verbinder Konfix DN 50                                                                                           01.05.001          H ST               
+POT00000000160000000016Material - Abwasser | PRUEFEN 02.01: Konfix DN50; Lieferschein                                                                             01.05.001                             
+POA00000000170000000017CODB5087       00000001000Bogen DRAIN DN 50 87 Grad CONEL                                                                                  01.05.002          H ST               
+POA00000000180000000018CODR5025       00000001000Rohr DRAIN DN 50 x 250 mm                                                                                        01.05.003          H ST               
+POT00000000180000000018PRUEFEN 02.03: 200mm Zuschnitt; 250mm Ausgangsrohr angenommen                                                                              01.05.003                             
+POA00000000190000000019CODU5040       00000001000Ubergangsstuck DRAIN DN 50 x 40 CONEL                                                                            01.05.004          H ST               
+POT00000000190000000019PRUEFEN 02.04: Bauform pruefen                                                                                                             01.05.004                             
+POA00000000200000000020BISMS412       00000001000Montageschiene RapidStrut 2m                                                                                     01.06.001          H M                
+POT00000000200000000020Material - Befestigung | PRUEFEN 03.01: Schiene 41x41x2mm angenommen; 1m verbraucht                                                        01.06.001                             
+POA00000000210000000021CCLFIXA1062    00000008000Allzweckdubel FIX-A CLIC 10x 62 CONEL                                                                            01.06.002          H ST               
+POT00000000210000000021PRUEFEN 03.02: Duebel 10x62 angenommen                                                                                                     01.06.002                             
+POA00000000220000000022743325         00000008000Stockschraube verzinkt M8x100                                                                                    01.06.003          H ST               
+POT00000000220000000022PRUEFEN 03.03: Stockschraube M8x100 angenommen                                                                                             01.06.003                             
+POA00000000230000000023CCLUSCH084     00000008000Unterlegscheibe Form A CLIC 8,4 mm M8                                                                            01.06.004          H ST               
+POT00000000230000000023PRUEFEN 03.04: Scheibe M8 passend zur angenommenen Stockschraube                                                                           01.06.004                             
+POA00000000240000000024CCLSKM8        00000008000Sechskantmutter CLIC M8                                                                                          01.06.005          H ST               
+POT00000000240000000024PRUEFEN 03.05: Mutter M8 passend zur angenommenen Stockschraube                                                                            01.06.005                             
+POA00000000250000000025CCLNDS640      00000008000Nageldubel NDS CLIC 6x 40/ 10 CONEL                                                                              01.06.006          H ST               
+POT00000000250000000025PRUEFEN 03.06: Schlagduebel 6x40 angenommen                                                                                                01.06.006                             
+POA00000000260000000026LOCHBKS19      00000000050Lochband 19mm PVC-beschichtet                                                                                    01.06.007          H RO               
+POT00000000260000000026PRUEFEN 03.07: Lochband schwarz; Rolle a 10m; Breite/Farbe pruefen; 0,5 m = 0,050 RO                                                       01.06.007                             
+POA00000000270000000027SKSV620        000000060006kt-Schraube 8.8 ISO4017/DIN933 M6x20                                                                            01.06.008          H ST               
+POT00000000270000000027PRUEFEN 03.08: Schraube M6x20 angenommen; Laenge/Kopf pruefen                                                                              01.06.008                             
+POA00000000280000000028CCLSKM6        00000006000Sechskantmutter CLIC M6                                                                                          01.06.009          H ST               
+POT00000000280000000028PRUEFEN 03.09: Mutter M6                                                                                                                   01.06.009                             
+POA00000000290000000029CCLUSCH064     00000006000Unterlegscheibe Form A CLIC 6,4 mm M6                                                                            01.06.010          H ST               
+POT00000000290000000029PRUEFEN 03.10: 4mm diktiert; M6-Scheibe 6,4mm als Platzhalter, Mass pruefen                                                                01.06.010                             
+POA00000000300000000030CR16600        00000020000COSMO PE-XCELLENT-Rohr 16x2 Rolle 600m                                                                           01.07.001          H M                
+POT00000000300000000030Material - Heizungsrohre | PRUEFEN 04.01: COSMO als vorlaeufige Zuordnung                                                                  01.07.001                             
+POA00000000310000000031CRFB17         00000004000COSMO Fuhrungsbogen 90 Grad                                                                                      01.08.001          H ST               
+POT00000000310000000031Material - Heizungszubehoer | PRUEFEN 04.02: COSMO, bis 17 mm; pruefen                                                                     01.08.001                             
+POA00000000320000000032CKRV16         00000002000COSMO Klemmringverschraubung 16 x 2 mm                                                                           01.08.002          H ST               
+POT00000000320000000032PRUEFEN 04.04: COSMO als vorlaeufige Zuordnung                                                                                             01.08.002                             
+POA0000000033000000003387325121       00000001000Simplex Einrohrhahnblock Eck E1/50                                                                               01.08.003          H ST               
+POT00000000330000000033PRUEFEN 04.05: Einrohr-Hahnblock Eck 1/2 AG x 3/4 AG angenommen; Lieferschein                                                              01.08.003                             
+POA00000000340000000034IS440PEP2022   00000007000Isolierschlauch Steinoflex 440 ultra PE                                                                          01.09.001          H M                
+POT00000000340000000034Material - Rohrisolierung | PRUEFEN 01.02: Rot 20mm/4mm gesucht; Ersatz 20x22mm, Mass/Daemmstaerke korrigieren                             01.09.001                             
+POA00000000350000000035KFFR0920       00000004000Schlauchisolierung K-Flex Frigo ST                                                                               01.09.002          H M                
+POT00000000350000000035PRUEFEN 04.03: Isolierung 20mm; 9mm Daemmstaerke angenommen                                                                                01.09.002                             
+POA00000000360000000036AFTAPEMC       00000000033Armaflex Band selbstklebend 3mm                                                                                  01.09.003          H ST               
+POT00000000360000000036PRUEFEN 05.01: 0,5m Armaflex von 15m-Rolle (gerundet); 0,5 m = 0,033 ST                                                                    01.09.003                             
+POA00000000370000000037FILZ70         00000001000Filzband 70x2mm                                                                                                  01.09.004          H RO               
+POT00000000370000000037PRUEFEN 05.02: Wickelfilz 70x2mm, 3,6m/Rolle angenommen                                                                                    01.09.004                             
+ENDSCHLINGMANN - PREISPFLEGE IM BELEG                                                                                                                                                                   

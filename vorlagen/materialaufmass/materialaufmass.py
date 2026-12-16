@@ -2,7 +2,10 @@
 """Materialaufmaß als PDF aus JSON erzeugen (Frey Haustechnik).
 
     python materialaufmass.py aufmass.json ausgabe.pdf [--streng]
-    python materialaufmass.py aufmass.json ausgabeordner/      (Dateiname wird standardisiert vergeben)
+    python materialaufmass.py aufmass.json ausgabeordner/      (Dateinamen werden standardisiert vergeben)
+
+Erzeugt immer zwei Dateien aus denselben Daten: das PDF und die UGL-Datei für ADDISON (B0JJMMTT.NNN).
+Mit --ohne-ugl nur das PDF.
 
 Ablauf: Daten prüfen → normalisieren → Gesamtliste bilden → Qualitätskontrolle → PDF.
 Bei Fehlern wird kein PDF geschrieben (Exit-Code 1). --streng bricht zusätzlich bei Warnungen ab.
@@ -19,18 +22,21 @@ from pathlib import Path
 
 from reportlab.lib.units import mm
 from reportlab.pdfbase.pdfmetrics import stringWidth
-from reportlab.platypus import KeepTogether, Paragraph
+from reportlab.platypus import Paragraph
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import layout as L  # noqa: E402
+import ugl as U  # noqa: E402
 
-VORLAGE_VERSION = '1.1'
+VORLAGE_VERSION = '1.2'
 
 TOP_KEYS = {'company', 'document_type', 'project', 'customer', 'site_address', 'date',
-            'measurement_number', 'recorded_by', 'remarks', 'sections'}
+            'measurement_number', 'recorded_by', 'remarks', 'sections', 'ugl'}
+UGL_KEYS = {'kundennummer', 'kurzname', 'kommission', 'bezeichnung', 'dateinummer'}
+ITEM_UGL_KEYS = {'text', 'unit', 'per_unit'}
 SECTION_KEYS = {'number', 'title', 'items'}
 ITEM_KEYS = {'description', 'dimension', 'quantity', 'unit', 'delivery_note', 'uncertain', 'note',
-             'manufacturer', 'article_number'}
+             'manufacturer', 'article_number', 'material_group', 'ugl'}
 
 UNITS = {
     'stk': 'Stk.', 'stk.': 'Stk.', 'stück': 'Stk.', 'stueck': 'Stk.', 'st': 'Stk.', 'st.': 'Stk.',
@@ -62,6 +68,9 @@ class Item:
     note: str = ''
     manufacturer: str = ''
     article_number: str = ''
+    material_group: str = ''
+    ugl: dict = field(default_factory=dict)
+    pos: str = ''
 
     @property
     def category(self):
@@ -86,6 +95,11 @@ class Total:
     item: Item
     quantity: Decimal
     sections: list
+    items: list = field(default_factory=list)
+
+    @property
+    def refs(self):
+        return [i.pos for i in self.items]
 
 
 # ---------- Einlesen & Normalisieren ----------
@@ -129,6 +143,13 @@ def load(data, report):
     for k in ('project', 'date', 'sections'):
         if not data.get(k):
             errors.append(f'Pflichtfeld fehlt: {k}')
+    if 'ugl' in data:
+        if not isinstance(data['ugl'], dict):
+            errors.append('ugl muss ein Objekt sein')
+        else:
+            bad = set(data['ugl']) - UGL_KEYS
+            if bad:
+                errors.append(f'Unbekannte Felder in ugl: {", ".join(sorted(bad))}')
     if errors:
         raise DatenFehler('; '.join(errors))
 
@@ -162,12 +183,22 @@ def load(data, report):
             except DatenFehler as e:
                 errors.append(str(e))
                 continue
+            u = it.get('ugl') or {}
+            if not isinstance(u, dict) or set(u) - ITEM_UGL_KEYS:
+                errors.append(f'{w}: ugl erlaubt nur {", ".join(sorted(ITEM_UGL_KEYS))}')
+                u = {}
+            if 'per_unit' in u:
+                try:
+                    u['per_unit'] = to_decimal(u['per_unit'], f'{w} ugl.per_unit')
+                except DatenFehler as e:
+                    errors.append(str(e))
             delivery = bool(it.get('delivery_note')) or bool(DELIVERY_HINT.search(desc + ' ' + str(it.get('note', ''))))
             if delivery and not it.get('delivery_note'):
                 report['hinweise'].append(f'{w}: „siehe Lieferschein“ erkannt → als Lieferscheinposition markiert')
             sec.items.append(Item(sec.number, desc, norm_dimension(it.get('dimension')), qty, unit, delivery,
                                   bool(it.get('uncertain')), str(it.get('note', '')).strip(),
-                                  str(it.get('manufacturer', '')).strip(), str(it.get('article_number', '')).strip()))
+                                  str(it.get('manufacturer', '')).strip(), str(it.get('article_number', '')).strip(),
+                                  re.sub(r'\s+', ' ', str(it.get('material_group', ''))).strip(), u))
         sections.append(sec)
 
     # Preise / Arbeitszeit dürfen nirgends auftauchen
@@ -205,8 +236,9 @@ def standardisieren(sections, report):
     ordered = list(merged.values())
     for n, sec in enumerate(ordered, 1):
         sec.number = f'{n:02d}'
-        for it in sec.items:
+        for i, it in enumerate(sec.items, 1):
             it.section = sec.number
+            it.pos = f'{sec.number}.{i:02d}'
     return ordered
 
 
@@ -234,10 +266,11 @@ def consolidate(sections, report):
             t = totals.get(it.key)
             if t:
                 t.quantity += it.quantity
+                t.items.append(it)
                 if sec.number not in t.sections:
                     t.sections.append(sec.number)
             else:
-                totals[it.key] = Total(it, it.quantity, [sec.number])
+                totals[it.key] = Total(it, it.quantity, [sec.number], [it])
     merged = sum(len(s.items) for s in sections) - len(totals)
     if merged:
         report['hinweise'].append(f'{merged} Position(en) mit identischem Artikel und identischer Dimension zusammengefasst')
@@ -258,7 +291,7 @@ def consolidate(sections, report):
         by_cat[t.item.category].append(t)
     for lst in by_cat.values():
         lst.sort(key=lambda t: (natural(t.item.description), natural(t.item.dimension)))
-    return by_cat
+    return by_cat, vals
 
 
 # ---------- Qualitätskontrolle ----------
@@ -292,7 +325,7 @@ def qc(sections, by_cat, rendered_rows, report):
     long_tokens = []
     for s in sections:
         for i in s.items:
-            for text, width in ((i.description, L.COLS_SECTION[0]), (i.dimension, L.COLS_SECTION[1])):
+            for text, width in ((i.description, L.COLS_SECTION[1]), (i.dimension, L.COLS_SECTION[2])):
                 for tok in text.split():
                     if stringWidth(tok, 'OS', 8.8) > width - 4.4 * mm:
                         long_tokens.append(tok)
@@ -354,19 +387,20 @@ def build(data, sections, by_cat, out, report):
     for sec in sections:
         rows = []
         for it in sec.items:
-            rows.append([desc_cell(st, it), Paragraph(L.esc(it.dimension or '–'), st['td']),
+            rows.append([Paragraph(it.pos, st['td_note']), desc_cell(st, it),
+                         Paragraph(L.esc(it.dimension or '–'), st['td']),
                          Paragraph(fmt_qty(it.quantity, it.unit), st['td_r'])])
         rendered += len(rows)
-        table = L.material_table(st, ['Materialbeschreibung', 'Dimension', 'Menge'], rows, L.COLS_SECTION, {2})
-        story += [KeepTogether([L.section_heading(st, sec.number, sec.title), L.gap(2), table]), L.gap(6)]
+        table = L.material_table(st, ['Pos.', 'Materialbeschreibung', 'Dimension', 'Menge'], rows, L.COLS_SECTION, {3})
+        story += [L.Block([L.section_heading(st, sec.number, sec.title), L.gap(2), table]), L.gap(6)]
 
     # Gesamtliste
-    head = ['Material', 'Dimension', 'Gesamtmenge', 'Abschn.']
+    head = ['Material', 'Dimension', 'Gesamtmenge', 'aus Pos.']
 
     def total_rows(lst):
         return [[desc_cell(st, t.item, show_flags=False), Paragraph(L.esc(t.item.dimension or '–'), st['td']),
                  Paragraph(fmt_qty(t.quantity, t.item.unit), st['td_r']),
-                 Paragraph(', '.join(t.sections), st['td_note'])] for t in lst]
+                 Paragraph(', '.join(t.refs), st['td_note'])] for t in lst]
 
     blocks = [('Materialgesamtliste', 'Σ', by_cat['normal'],
                'Identische Artikel mit identischer Dimension und Einheit sind zusammengefasst.'),
@@ -388,13 +422,125 @@ def build(data, sections, by_cat, out, report):
     parts[-1] += [L.gap(4), vermerk]
     story.append(L.gap(2))
     for i, part in enumerate(parts):
-        story.append(KeepTogether(part))
+        story.append(L.Block(part))
         if i < len(parts) - 1:
             story.append(L.gap(6))
 
     doc = L.make_doc(out, title=f'{title} – {project}', author=data.get('company') or L.FIRMA['name'],
                      subject='Materialaufmaß', creator=f'Frey Haustechnik – Vorlage Materialaufmaß v{VORLAGE_VERSION}')
     doc.build(story, canvasmaker=L.page_canvas(title, header_right, footer_right))
+
+
+# ---------- UGL (ADDISON) ----------
+# Reihenfolge der Warengruppen (nur Sortierung – es erscheinen nur Gruppen, die vorkommen).
+# Gleicher Rang → Reihenfolge des ersten Auftretens im Aufmaß.
+WARENGRUPPEN_RANG = [
+    (r'isolier|daemm|dämm|armaflex', 90),
+    (r'heiz|fussboden|fußboden|fbh', 70),
+    (r'abwasser|drain|\bht\b|kanal', 50),
+    (r'befestig|schiene|duebel|dübel', 60),
+    (r'sanit|einbau|armatur|ventil|zaehler|zähler', 40),
+    (r'rotguss|gewinde|messing', 30),
+    (r'fitting|formst|bogen|bögen', 20),
+    (r'rohr', 10),
+]
+
+
+def warengruppen_rang(name):
+    n = name.casefold()
+    for pattern, rang in WARENGRUPPEN_RANG:
+        if re.search(pattern, n):
+            return rang + 1 if rang == 70 and 'rohr' not in n else rang  # Heizungsrohre vor Heizungszubehör
+    return 80
+
+
+def ugl_erzeugen(data, totals, report):
+    """Baut die UGL-Datei aus der Gesamtliste (Reihenfolge wie im Aufmaß). Gibt (Dateiname, Bytes) zurück."""
+    cfg = data.get('ugl') or {}
+    d = parse_date(data['date'])
+    project = U.ascii_text(data['project'])
+    nachname = (re.findall(r'[A-Za-z]+', project) or ['KUNDE'])[0].upper()
+    kundennummer = str(cfg.get('kundennummer', '')).strip()
+    if not kundennummer:
+        report['warnungen'].append('UGL: Kundennummer (ADDISON) fehlt – im Kopf leer gelassen')
+    kurzname = U.ascii_text(cfg.get('kurzname') or f'PA{nachname}').upper()
+    kommission = U.ascii_text(cfg.get('kommission') or f'{nachname[:7]}-01').upper()
+    for key, val in (('kurzname', kurzname), ('kommission', kommission)):
+        if not cfg.get(key):
+            report['hinweise'].append(f'UGL: {key} nicht angegeben – Standard „{val}“ verwendet')
+    bezeichnung = U.ascii_text(cfg.get('bezeichnung') or project).upper()
+
+    lines = [U.kop(kundennummer, kurzname, bezeichnung, kommission, U.ascii_text(data.get('company') or L.FIRMA['name']),
+                   f'{d:%Y%m%d}')]
+    groups = OrderedDict()
+    for t in totals:
+        g = t.item.material_group
+        if not g:
+            g = 'Sonstiges Material'
+            report['warnungen'].append(f'UGL: Warengruppe fehlt bei „{t.item.description}“ ({", ".join(t.refs)}) → „{g}“')
+        groups.setdefault(g, []).append(t)
+    groups = OrderedDict(sorted(groups.items(), key=lambda kv: warengruppen_rang(kv[0])))  # stabil: sonst Auftreten
+
+    pos, kontrolle, unbelegt = 0, [], set()
+    for gi, (group, lst) in enumerate(groups.items(), 1):
+        for pi, t in enumerate(lst, 1):
+            pos += 1
+            it, u = t.item, t.item.ugl
+            gl = f'01.{gi:02d}.{pi:03d}'
+            per = u.get('per_unit') or Decimal(1)
+            qty = (t.quantity / per).quantize(Decimal('0.001'))
+            if qty <= 0:
+                raise DatenFehler(f'UGL: Menge von „{it.description}“ ergibt nach Umrechnung 0')
+            unit = (u.get('unit') or U.UNIT_CODES.get(it.unit) or U.ascii_text(it.unit)).upper()[:3]
+            if unit not in U.BELEGT:
+                unbelegt.add(unit)
+            text = U.ascii_text(u.get('text') or ' '.join(x for x in (it.description, it.dimension) if x))
+            t1, *rest = U.split_text(text, 40)
+            t2 = ' '.join(rest)
+            if len(t2) > 40:
+                report['warnungen'].append(f'UGL: Artikeltext von „{it.description}“ länger als 80 Zeichen – gekürzt')
+            artikel = U.ascii_text(it.article_number).replace(' ', '')
+            if len(artikel) > 15:
+                raise DatenFehler(f'UGL: Artikelnummer „{artikel}“ länger als 15 Zeichen')
+            lines.append(U.poa(pos, artikel, U.menge(qty), t1, t2[:40], gl, unit))
+
+            pruef = []
+            notes = list(OrderedDict.fromkeys(i.note for i in t.items if i.note))
+            if it.uncertain:
+                pruef += notes or ['Zuordnung pruefen']
+            if it.delivery_note:
+                pruef += ([] if it.uncertain else notes) + ['Lieferschein']
+            if not artikel:
+                pruef.append('Artikelnummer fehlt')
+                report['warnungen'].append(f'UGL: Artikelnummer fehlt bei „{it.description}“ ({", ".join(t.refs)})')
+            if per != 1:
+                pruef.append(f'{fmt_qty(t.quantity, it.unit)} = {str(qty).replace(".", ",")} {unit}')
+            text = f'PRUEFEN {", ".join(t.refs)}: ' + '; '.join(U.ascii_text(x) for x in pruef) if pruef else ''
+            if pi == 1:
+                text = f'Material - {U.ascii_text(group)} |' + (f' {text}' if text else '')
+            for chunk in U.split_text(text, U.POT_TEXT) if text else []:
+                lines.append(U.pot(pos, chunk, gl))
+            kontrolle.append((t, qty, per))
+    lines.append(U.end(f'{nachname} - PREISPFLEGE IM BELEG'))
+    if unbelegt:
+        report['hinweise'].append(f'UGL: Einheiten {", ".join(sorted(unbelegt))} sind in der Beispieldatei nicht belegt '
+                                  f'– beim ersten Import in ADDISON prüfen')
+
+    raw = U.serialize(lines)
+    # Kontrolle: Datei zurücklesen und mit der Gesamtliste vergleichen
+    back = U.parse(raw)
+    formal = all(len(l) == U.WIDTH for l in raw.decode('ascii').split('\r\n')[:-1])
+    mengen = len(back['pos']) == len(totals) and all(
+        abs(p['menge'] * per - t.quantity) <= Decimal('0.0005') * per for p, (t, _, per) in zip(back['pos'], kontrolle))
+    report['pruefungen'].append({'nr': 9, 'pruefung': 'UGL-Datei formal korrekt (200 Zeichen, ASCII, KOP/POA/POT/END)',
+                                 'ok': formal and back['kop'] is not None and back['end'] is not None,
+                                 'details': f'{len(lines)} Zeilen, {len(groups)} Warengruppen'})
+    report['pruefungen'].append({'nr': 10, 'pruefung': 'UGL-Mengen stimmen mit der Gesamtliste überein', 'ok': mengen,
+                                 'details': f'{len(back["pos"])} Artikelpositionen'})
+    if not (formal and mengen):
+        raise DatenFehler('UGL-Kontrolle fehlgeschlagen')
+    name = f'B0{d:%y%m%d}.{int(cfg.get("dateinummer") or 1):03d}'
+    return name, raw
 
 
 def dateiname(data):
@@ -410,15 +556,29 @@ def dateiname(data):
     return f'Materialaufmass_{slug(data.get("project", "Bauvorhaben"))}_{teil}{nr}.pdf'
 
 
-def erzeugen(data, out):
-    """Programmatischer Einstieg: gibt das Prüfprotokoll zurück, wirft DatenFehler bei Fehlern."""
+def erzeugen(data, out, mit_ugl=True):
+    """Programmatischer Einstieg: schreibt PDF (und UGL daneben), gibt das Prüfprotokoll zurück.
+    Wirft DatenFehler bei Fehlern – dann wird keine Datei geschrieben."""
+    out = Path(out)
     report = {'vorlage_version': VORLAGE_VERSION, 'datei': str(out), 'warnungen': [], 'hinweise': []}
     sections = load(data, report)
-    by_cat = consolidate(sections, report)
-    build(data, sections, by_cat, out, report)
+    by_cat, totals = consolidate(sections, report)
+    tmp = out.with_name(out.name + '.tmp')
+    build(data, sections, by_cat, tmp, report)
+    try:
+        if mit_ugl:
+            name, raw = ugl_erzeugen(data, totals, report)
+            ziel = out.parent / name
+            ziel.write_bytes(raw)
+            report['ugl_datei'] = str(ziel)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
+    tmp.replace(out)
     report['gesamtliste'] = [
         {'kategorie': cat, 'material': t.item.description, 'dimension': t.item.dimension,
-         'menge': float(t.quantity), 'einheit': t.item.unit, 'abschnitte': t.sections}
+         'menge': float(t.quantity), 'einheit': t.item.unit, 'positionen': t.refs,
+         'warengruppe': t.item.material_group, 'artikelnummer': t.item.article_number}
         for cat, lst in by_cat.items() for t in lst]
     return report
 
@@ -433,13 +593,15 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         out = out / dateiname(data)
     try:
-        report = erzeugen(data, out)
+        report = erzeugen(data, out, mit_ugl='--ohne-ugl' not in sys.argv)
     except DatenFehler as e:
         print(json.dumps({'fehler': str(e).split('\n')}, ensure_ascii=False, indent=2))
         sys.exit(1)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if '--streng' in sys.argv and report['warnungen']:
         out.unlink(missing_ok=True)
+        if report.get('ugl_datei'):
+            Path(report['ugl_datei']).unlink(missing_ok=True)
         sys.exit(2)
 
 

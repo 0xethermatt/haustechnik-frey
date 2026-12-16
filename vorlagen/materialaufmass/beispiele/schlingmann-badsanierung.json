@@ -1,63 +1,182 @@
 {
-  "company": "Frey Haustechnik",
-  "document_type": "Materialaufmaß",
   "project": "Schlingmann Susanne – Badsanierung",
   "date": "2026-12-04",
   "measurement_number": "AM-2026-001",
   "recorded_by": "Andreas Frey",
-  "remarks": "Beispieldatei zur Vorlage: Positionen und Mengen sind Beispielwerte und durch das tatsächliche Aufmaß zu ersetzen.",
+  "remarks": "Beispiel, nachgebildet aus der UGL-Datei B0261204.002 (Artikel, Artikelnummern, Warengruppen, Prüfhinweise). Positionsnummern neu vergeben.",
+  "ugl": {
+    "kundennummer": "70006",
+    "kurzname": "PASCHLINGMANN",
+    "kommission": "SCHLING-01",
+    "bezeichnung": "SCHLINGMANN SUSANNE - BAD MATERIAL",
+    "dateinummer": 2
+  },
   "sections": [
     {
       "title": "Trinkwasserinstallation",
       "items": [
         {
           "description": "Geberit Mepla Rohr",
-          "dimension": "20 mm",
+          "dimension": "20 x 2,5 mm",
           "quantity": 7,
-          "unit": "m"
+          "unit": "m",
+          "material_group": "Mepla-Rohre",
+          "article_number": "MER20",
+          "ugl": {
+            "text": "Metallverbundrohr Mepla 20 x 2.50mm"
+          }
         },
         {
-          "description": "Geberit Mepla Rohr",
-          "dimension": "16 mm",
-          "quantity": 12,
-          "unit": "m"
+          "description": "Isolierschlauch Steinoflex 440 ultra PE",
+          "dimension": "20 x 22 mm",
+          "quantity": 7,
+          "unit": "m",
+          "material_group": "Rohrisolierung",
+          "article_number": "IS440PEP2022",
+          "ugl": {
+            "text": "Isolierschlauch Steinoflex 440 ultra PE"
+          },
+          "uncertain": true,
+          "note": "Rot 20mm/4mm gesucht; Ersatz 20x22mm, Mass/Daemmstaerke korrigieren"
         },
         {
-          "description": "Geberit Mepla Winkel 90°",
+          "description": "Geberit Mepla Winkel",
+          "dimension": "20 mm",
+          "quantity": 8,
+          "unit": "Stk",
+          "material_group": "Mepla-Pressfittings",
+          "article_number": "MEW20K",
+          "ugl": {
+            "text": "Winkel Mepla 20mm"
+          }
+        },
+        {
+          "description": "Geberit Mepla Kupplung",
           "dimension": "20 mm",
           "quantity": 4,
-          "unit": "Stk"
-        },
-        {
-          "description": "Geberit Mepla Winkel 90°",
-          "dimension": "16 mm",
-          "quantity": 8,
-          "unit": "Stk"
+          "unit": "Stk",
+          "material_group": "Mepla-Pressfittings",
+          "article_number": "MEKU20K",
+          "ugl": {
+            "text": "Kupplung Mepla 20mm"
+          }
         },
         {
           "description": "Geberit Mepla T-Stück",
-          "dimension": "20 x 16 x 16 mm",
+          "dimension": "20 mm",
           "quantity": 2,
-          "unit": "Stk"
+          "unit": "Stk",
+          "material_group": "Mepla-Pressfittings",
+          "article_number": "MET20K",
+          "ugl": {
+            "text": "T-Stueck Mepla 20mm"
+          }
         },
         {
-          "description": "Geberit Mepla Wandscheibe",
-          "dimension": "16 mm x 1/2\"",
-          "quantity": 4,
-          "unit": "Stk"
+          "description": "Geberit Mepla Übergang AG",
+          "dimension": "26 mm x 3/4\"",
+          "quantity": 6,
+          "unit": "Stk",
+          "material_group": "Mepla-Pressfittings",
+          "article_number": "MEU2620A",
+          "ugl": {
+            "text": "Uebergang Mepla 26mm x   3/4\" AG"
+          }
+        },
+        {
+          "description": "Geberit Mepla Übergang AG",
+          "dimension": "20 mm x 1/2\"",
+          "quantity": 2,
+          "unit": "Stk",
+          "material_group": "Mepla-Pressfittings",
+          "article_number": "MEU2015A",
+          "ugl": {
+            "text": "Uebergang Mepla 20mm x   1/2\" AG"
+          }
+        },
+        {
+          "description": "Geberit Mepla Übergangswinkel AG 90°",
+          "dimension": "26 mm x 1/2\"",
+          "quantity": 2,
+          "unit": "Stk",
+          "material_group": "Mepla-Pressfittings",
+          "article_number": "MEW2620",
+          "ugl": {
+            "text": "Uebergangswinkel Mepla 26mm x   3/4\" AG"
+          },
+          "uncertain": true,
+          "note": "Gesucht 26 x 1/2 AG 90 Grad; Platzhalter 26 x 3/4 AG, unbedingt tauschen"
+        },
+        {
+          "description": "Stopfen",
+          "dimension": "1/2\"",
+          "quantity": 3,
+          "unit": "Stk",
+          "material_group": "Rotguss- und Gewindefittings",
+          "article_number": "290M15",
+          "ugl": {
+            "text": "Stopfen   1/2\""
+          }
+        },
+        {
+          "description": "Hahnverlängerung DVGW",
+          "dimension": "1/2\" x 30 mm",
+          "quantity": 1,
+          "unit": "Stk",
+          "material_group": "Rotguss- und Gewindefittings",
+          "article_number": "HVR1530D",
+          "ugl": {
+            "text": "Hahnverlaengerung   1/2\" x  30mm  DVGW"
+          }
+        },
+        {
+          "description": "Rotguss Winkel i/i 90°",
+          "dimension": "1/2\"",
+          "quantity": 1,
+          "unit": "Stk",
+          "material_group": "Rotguss- und Gewindefittings",
+          "article_number": "309015",
+          "ugl": {
+            "text": "Winkel Rotguss i/i 90 Grad   1/2\""
+          }
+        },
+        {
+          "description": "Hahnverlängerung DVGW",
+          "dimension": "1/2\" x 40 mm",
+          "quantity": 1,
+          "unit": "Stk",
+          "material_group": "Rotguss- und Gewindefittings",
+          "article_number": "HVR1540D",
+          "ugl": {
+            "text": "Hahnverlaengerung   1/2\" x  40mm  DVGW"
+          }
+        },
+        {
+          "description": "Hansa Bluebox Unterputzkörper",
+          "dimension": "DN 15",
+          "quantity": 1,
+          "unit": "Stk",
+          "material_group": "Sanitär-Einbauteile",
+          "article_number": "HBLUEUPK",
+          "ugl": {
+            "text": "Unterputzkorper Hansabluebox DN 15"
+          },
+          "uncertain": true,
+          "delivery_note": true,
+          "note": "DN15 ohne Vorabsperrung angenommen"
         },
         {
           "description": "Wassermontagezähler – siehe Lieferschein",
           "dimension": "",
-          "quantity": 2,
+          "quantity": 1,
           "unit": "Stk",
-          "delivery_note": true
-        },
-        {
-          "description": "Rohrschelle mit Gummieinlage",
-          "dimension": "20 mm",
-          "quantity": 6,
-          "unit": "Stk"
+          "material_group": "Sanitär-Einbauteile",
+          "article_number": "TRWWZEVO20K",
+          "ugl": {
+            "text": "Wohnungs-Wasserzahler TRINNITY"
+          },
+          "uncertain": true,
+          "note": "normaler KW-Zaehler als Platzhalter"
         }
       ]
     },
@@ -65,37 +184,81 @@
       "title": "Abwasserinstallation",
       "items": [
         {
-          "description": "HT-Rohr",
+          "description": "Konfix Verbinder",
           "dimension": "DN 50",
-          "quantity": 4,
-          "unit": "m"
+          "quantity": 1,
+          "unit": "Stk",
+          "material_group": "Abwasser",
+          "article_number": "KONFIX50",
+          "ugl": {
+            "text": "Verbinder Konfix DN  50"
+          },
+          "delivery_note": true,
+          "uncertain": true,
+          "note": "Konfix DN50"
         },
         {
-          "description": "HT-Bogen 87°",
+          "description": "DRAIN Bogen 87°",
           "dimension": "DN 50",
-          "quantity": 3,
-          "unit": "Stk"
+          "quantity": 1,
+          "unit": "Stk",
+          "material_group": "Abwasser",
+          "article_number": "CODB5087",
+          "ugl": {
+            "text": "Bogen DRAIN DN 50 87 Grad CONEL"
+          }
         },
         {
-          "description": "HT-Bogen 45°",
-          "dimension": "DN 50",
-          "quantity": 2,
-          "unit": "Stk"
+          "description": "DRAIN Rohr",
+          "dimension": "DN 50 x 250 mm",
+          "quantity": 1,
+          "unit": "Stk",
+          "material_group": "Abwasser",
+          "article_number": "CODR5025",
+          "ugl": {
+            "text": "Rohr DRAIN DN 50 x 250 mm"
+          },
+          "uncertain": true,
+          "note": "200mm Zuschnitt; 250mm Ausgangsrohr angenommen"
         },
         {
-          "description": "Geberit Duschrinne – siehe Lieferschein",
+          "description": "DRAIN Übergangsstück",
+          "dimension": "DN 50 x 40",
+          "quantity": 1,
+          "unit": "Stk",
+          "material_group": "Abwasser",
+          "article_number": "CODU5040",
+          "ugl": {
+            "text": "Ubergangsstuck DRAIN DN 50 x 40 CONEL"
+          },
+          "uncertain": true,
+          "note": "Bauform pruefen"
+        },
+        {
+          "description": "Geberit Rohbauset CleanLine Duschrinne – siehe Lieferschein",
           "dimension": "",
           "quantity": 1,
           "unit": "Stk",
-          "delivery_note": true
+          "material_group": "Sanitär-Einbauteile",
+          "article_number": "GERS90",
+          "ugl": {
+            "text": "Geberit Rohbauset f.CleanLine Duschrinne"
+          },
+          "uncertain": true,
+          "note": "Rohbauset DN40 flach 65-90mm; Set pruefen"
         },
         {
-          "description": "Übergangsstück auf Bestandsleitung",
-          "dimension": "DN 100",
+          "description": "Geberit Duschrinne CleanLine60 – siehe Lieferschein",
+          "dimension": "30–90 cm",
           "quantity": 1,
           "unit": "Stk",
+          "material_group": "Sanitär-Einbauteile",
+          "article_number": "GEDR6090D",
+          "ugl": {
+            "text": "Geberit Duschrinne CleanLine60 L=30-90cm"
+          },
           "uncertain": true,
-          "note": "Material des Bestandsrohrs vor Ort nicht eindeutig"
+          "note": "CleanLine60 30-90cm angenommen; ggf. Set, nicht doppelt"
         }
       ]
     },
@@ -103,28 +266,136 @@
       "title": "Befestigungsmaterial",
       "items": [
         {
-          "description": "Rohrschelle mit Gummieinlage",
-          "dimension": "20 mm",
-          "quantity": 4,
-          "unit": "Stk"
-        },
-        {
-          "description": "Rohrschelle mit Gummieinlage",
-          "dimension": "DN 50",
-          "quantity": 5,
-          "unit": "Stk"
-        },
-        {
-          "description": "Gewindestange verzinkt",
-          "dimension": "M8 x 1000 mm",
-          "quantity": 2,
-          "unit": "Stk"
-        },
-        {
-          "description": "Dübel",
-          "dimension": "8 mm",
+          "description": "Montageschiene RapidStrut 41 x 41 x 2 mm",
+          "dimension": "",
           "quantity": 1,
-          "unit": "Pkg"
+          "unit": "m",
+          "material_group": "Befestigung",
+          "article_number": "BISMS412",
+          "ugl": {
+            "text": "Montageschiene RapidStrut 2m"
+          },
+          "uncertain": true,
+          "note": "Schiene 41x41x2mm angenommen; 1m verbraucht"
+        },
+        {
+          "description": "Allzweckdübel FIX-A",
+          "dimension": "10 x 62 mm",
+          "quantity": 8,
+          "unit": "Stk",
+          "material_group": "Befestigung",
+          "article_number": "CCLFIXA1062",
+          "ugl": {
+            "text": "Allzweckdubel FIX-A CLIC 10x 62 CONEL"
+          },
+          "uncertain": true,
+          "note": "Duebel 10x62 angenommen"
+        },
+        {
+          "description": "Stockschraube verzinkt",
+          "dimension": "M8 x 100",
+          "quantity": 8,
+          "unit": "Stk",
+          "material_group": "Befestigung",
+          "article_number": "743325",
+          "ugl": {
+            "text": "Stockschraube verzinkt M8x100"
+          },
+          "uncertain": true,
+          "note": "Stockschraube M8x100 angenommen"
+        },
+        {
+          "description": "Unterlegscheibe Form A",
+          "dimension": "M8 (8,4 mm)",
+          "quantity": 8,
+          "unit": "Stk",
+          "material_group": "Befestigung",
+          "article_number": "CCLUSCH084",
+          "ugl": {
+            "text": "Unterlegscheibe Form A CLIC 8,4 mm M8"
+          },
+          "uncertain": true,
+          "note": "Scheibe M8 passend zur angenommenen Stockschraube"
+        },
+        {
+          "description": "Sechskantmutter",
+          "dimension": "M8",
+          "quantity": 8,
+          "unit": "Stk",
+          "material_group": "Befestigung",
+          "article_number": "CCLSKM8",
+          "ugl": {
+            "text": "Sechskantmutter CLIC M8"
+          },
+          "uncertain": true,
+          "note": "Mutter M8 passend zur angenommenen Stockschraube"
+        },
+        {
+          "description": "Nageldübel NDS",
+          "dimension": "6 x 40 mm",
+          "quantity": 8,
+          "unit": "Stk",
+          "material_group": "Befestigung",
+          "article_number": "CCLNDS640",
+          "ugl": {
+            "text": "Nageldubel NDS CLIC 6x 40/ 10 CONEL"
+          },
+          "uncertain": true,
+          "note": "Schlagduebel 6x40 angenommen"
+        },
+        {
+          "description": "Lochband PVC-beschichtet",
+          "dimension": "19 mm",
+          "quantity": 0.5,
+          "unit": "m",
+          "material_group": "Befestigung",
+          "article_number": "LOCHBKS19",
+          "ugl": {
+            "text": "Lochband 19mm PVC-beschichtet",
+            "unit": "RO",
+            "per_unit": 10
+          },
+          "uncertain": true,
+          "note": "Lochband schwarz; Rolle a 10m; Breite/Farbe pruefen"
+        },
+        {
+          "description": "Sechskantschraube 8.8 DIN 933",
+          "dimension": "M6 x 20",
+          "quantity": 6,
+          "unit": "Stk",
+          "material_group": "Befestigung",
+          "article_number": "SKSV620",
+          "ugl": {
+            "text": "6kt-Schraube 8.8 ISO4017/DIN933 M6x20"
+          },
+          "uncertain": true,
+          "note": "Schraube M6x20 angenommen; Laenge/Kopf pruefen"
+        },
+        {
+          "description": "Sechskantmutter",
+          "dimension": "M6",
+          "quantity": 6,
+          "unit": "Stk",
+          "material_group": "Befestigung",
+          "article_number": "CCLSKM6",
+          "ugl": {
+            "text": "Sechskantmutter CLIC M6"
+          },
+          "uncertain": true,
+          "note": "Mutter M6"
+        },
+        {
+          "description": "Unterlegscheibe Form A",
+          "dimension": "M6 (6,4 mm)",
+          "quantity": 6,
+          "unit": "Stk",
+          "material_group": "Befestigung",
+          "article_number": "CCLUSCH064",
+          "ugl": {
+            "text": "Unterlegscheibe Form A CLIC 6,4 mm M6"
+          },
+          "uncertain": true,
+          "note": "4mm diktiert; M6-Scheibe 6,4mm als Platzhalter, Mass pruefen"
         }
       ]
     },
@@ -132,23 +403,69 @@
       "title": "Heizung / Fußbodenheizung",
       "items": [
         {
-          "description": "Hahnblock Einrohrheizung – siehe Lieferschein",
-          "dimension": "",
+          "description": "PE-Xcellent Rohr",
+          "dimension": "16 x 2 mm",
+          "quantity": 20,
+          "unit": "m",
+          "material_group": "Heizungsrohre",
+          "article_number": "CR16600",
+          "ugl": {
+            "text": "COSMO PE-XCELLENT-Rohr 16x2 Rolle 600m"
+          },
+          "uncertain": true,
+          "note": "COSMO als vorlaeufige Zuordnung"
+        },
+        {
+          "description": "Führungsbogen 90°",
+          "dimension": "bis 17 mm",
+          "quantity": 4,
+          "unit": "Stk",
+          "material_group": "Heizungszubehör",
+          "article_number": "CRFB17",
+          "ugl": {
+            "text": "COSMO Fuhrungsbogen 90 Grad"
+          },
+          "uncertain": true,
+          "note": "COSMO, bis 17 mm; pruefen"
+        },
+        {
+          "description": "Schlauchisolierung K-Flex Frigo ST",
+          "dimension": "20 mm / 9 mm",
+          "quantity": 4,
+          "unit": "m",
+          "material_group": "Rohrisolierung",
+          "article_number": "KFFR0920",
+          "ugl": {
+            "text": "Schlauchisolierung K-Flex Frigo ST"
+          },
+          "uncertain": true,
+          "note": "Isolierung 20mm; 9mm Daemmstaerke angenommen"
+        },
+        {
+          "description": "Klemmringverschraubung",
+          "dimension": "16 x 2 mm",
+          "quantity": 2,
+          "unit": "Stk",
+          "material_group": "Heizungszubehör",
+          "article_number": "CKRV16",
+          "ugl": {
+            "text": "COSMO Klemmringverschraubung 16 x 2 mm"
+          },
+          "uncertain": true,
+          "note": "COSMO als vorlaeufige Zuordnung"
+        },
+        {
+          "description": "Einrohr-Hahnblock Eck – siehe Lieferschein",
+          "dimension": "1/2\" AG x 3/4\" AG",
           "quantity": 1,
           "unit": "Stk",
-          "delivery_note": true
-        },
-        {
-          "description": "Kupferrohr",
-          "dimension": "15 mm",
-          "quantity": 6,
-          "unit": "m"
-        },
-        {
-          "description": "Geberit Mepla Rohr",
-          "dimension": "16 mm",
-          "quantity": 4,
-          "unit": "m"
+          "material_group": "Heizungszubehör",
+          "article_number": "87325121",
+          "ugl": {
+            "text": "Simplex Einrohrhahnblock Eck E1/50"
+          },
+          "uncertain": true,
+          "note": "Einrohr-Hahnblock Eck 1/2 AG x 3/4 AG angenommen"
         }
       ]
     },
@@ -156,16 +473,32 @@
       "title": "Nachisolierungsarbeiten",
       "items": [
         {
-          "description": "Rohrisolierung",
-          "dimension": "20 mm / 9 mm",
-          "quantity": 10,
-          "unit": "m"
+          "description": "Armaflex Band selbstklebend",
+          "dimension": "3 mm",
+          "quantity": 0.5,
+          "unit": "m",
+          "material_group": "Rohrisolierung",
+          "article_number": "AFTAPEMC",
+          "ugl": {
+            "text": "Armaflex Band selbstklebend 3mm",
+            "unit": "ST",
+            "per_unit": 15
+          },
+          "uncertain": true,
+          "note": "0,5m Armaflex von 15m-Rolle (gerundet)"
         },
         {
-          "description": "Isolierband",
-          "dimension": "",
+          "description": "Wickelfilz",
+          "dimension": "70 x 2 mm",
           "quantity": 1,
-          "unit": "Rolle"
+          "unit": "Rolle",
+          "material_group": "Rohrisolierung",
+          "article_number": "FILZ70",
+          "ugl": {
+            "text": "Filzband 70x2mm"
+          },
+          "uncertain": true,
+          "note": "Wickelfilz 70x2mm, 3,6m/Rolle angenommen"
         }
       ]
     }
