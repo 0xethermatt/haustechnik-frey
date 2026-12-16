@@ -1,0 +1,63 @@
+{
+  "company": "Frey Haustechnik",
+  "document_type": "Materialaufmaß",
+  "project": "Schlingmann Susanne – Badsanierung",
+  "date": "2026-12-04",
+  "measurement_number": "AM-2026-001",
+  "recorded_by": "Andreas Frey",
+  "remarks": "Beispieldatei zur Vorlage: Positionen und Mengen sind Beispielwerte und durch das tatsächliche Aufmaß zu ersetzen.",
+  "sections": [
+    {
+      "number": "01",
+      "title": "Trinkwasserinstallation",
+      "items": [
+        { "description": "Geberit Mepla Rohr", "dimension": "20 mm", "quantity": 7, "unit": "m" },
+        { "description": "Geberit Mepla Rohr", "dimension": "16 mm", "quantity": 12, "unit": "m" },
+        { "description": "Geberit Mepla Winkel 90°", "dimension": "20 mm", "quantity": 4, "unit": "Stk" },
+        { "description": "Geberit Mepla Winkel 90°", "dimension": "16 mm", "quantity": 8, "unit": "Stk" },
+        { "description": "Geberit Mepla T-Stück", "dimension": "20 x 16 x 16 mm", "quantity": 2, "unit": "Stk" },
+        { "description": "Geberit Mepla Wandscheibe", "dimension": "16 mm x 1/2\"", "quantity": 4, "unit": "Stk" },
+        { "description": "Wassermontagezähler – siehe Lieferschein", "dimension": "", "quantity": 2, "unit": "Stk", "delivery_note": true },
+        { "description": "Rohrschelle mit Gummieinlage", "dimension": "20 mm", "quantity": 6, "unit": "Stk" }
+      ]
+    },
+    {
+      "number": "02",
+      "title": "Abwasserinstallation",
+      "items": [
+        { "description": "HT-Rohr", "dimension": "DN 50", "quantity": 4, "unit": "m" },
+        { "description": "HT-Bogen 87°", "dimension": "DN 50", "quantity": 3, "unit": "Stk" },
+        { "description": "HT-Bogen 45°", "dimension": "DN 50", "quantity": 2, "unit": "Stk" },
+        { "description": "Geberit Duschrinne – siehe Lieferschein", "dimension": "", "quantity": 1, "unit": "Stk", "delivery_note": true },
+        { "description": "Übergangsstück auf Bestandsleitung", "dimension": "DN 100", "quantity": 1, "unit": "Stk", "uncertain": true, "note": "Material des Bestandsrohrs vor Ort nicht eindeutig" }
+      ]
+    },
+    {
+      "number": "03",
+      "title": "Befestigungsmaterial",
+      "items": [
+        { "description": "Rohrschelle mit Gummieinlage", "dimension": "20 mm", "quantity": 4, "unit": "Stk" },
+        { "description": "Rohrschelle mit Gummieinlage", "dimension": "DN 50", "quantity": 5, "unit": "Stk" },
+        { "description": "Gewindestange verzinkt", "dimension": "M8 x 1000 mm", "quantity": 2, "unit": "Stk" },
+        { "description": "Dübel", "dimension": "8 mm", "quantity": 1, "unit": "Pkg" }
+      ]
+    },
+    {
+      "number": "04",
+      "title": "Heizung / Fußbodenheizung",
+      "items": [
+        { "description": "Hahnblock Einrohrheizung – siehe Lieferschein", "dimension": "", "quantity": 1, "unit": "Stk", "delivery_note": true },
+        { "description": "Kupferrohr", "dimension": "15 mm", "quantity": 6, "unit": "m" },
+        { "description": "Geberit Mepla Rohr", "dimension": "16 mm", "quantity": 4, "unit": "m" }
+      ]
+    },
+    {
+      "number": "05",
+      "title": "Nachisolierungsarbeiten",
+      "items": [
+        { "description": "Rohrisolierung", "dimension": "20 mm / 9 mm", "quantity": 10, "unit": "m" },
+        { "description": "Isolierband", "dimension": "", "quantity": 1, "unit": "Rolle" }
+      ]
+    }
+  ]
+}

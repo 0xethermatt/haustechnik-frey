@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haustechnik-frey.de/schemas/materialaufmass.json",
+  "title": "Frey Haustechnik – Materialaufmaß",
+  "description": "Eingabedaten für materialaufmass.py. Enthält ausschließlich Material – keine Preise, Stundensätze oder Arbeitszeiten.",
+  "type": "object",
+  "required": ["project", "date", "sections"],
+  "additionalProperties": false,
+  "properties": {
+    "company": { "type": "string", "default": "Frey Haustechnik" },
+    "document_type": { "type": "string", "default": "Materialaufmaß" },
+    "project": { "type": "string", "minLength": 1, "description": "Bauvorhaben / Kundenname, z. B. „Schlingmann Susanne – Badsanierung“" },
+    "customer": { "type": "string", "description": "Kundenname, falls abweichend von project" },
+    "site_address": { "type": "string", "description": "Baustellenadresse, falls bekannt" },
+    "date": { "type": "string", "pattern": "^(\\d{4}-\\d{2}-\\d{2}|\\d{2}\\.\\d{2}\\.\\d{4})$", "description": "JJJJ-MM-TT oder TT.MM.JJJJ" },
+    "measurement_number": { "type": "string", "description": "Aufmaßnummer, falls vorhanden" },
+    "recorded_by": { "type": "string", "description": "Wer hat aufgemessen" },
+    "remarks": { "type": "string", "description": "Bemerkung, erscheint als Kasten auf Seite 1" },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/section" }
+    }
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "required": ["title", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "number": { "type": "string", "description": "z. B. „01“. Fehlt sie, wird fortlaufend nummeriert." },
+        "title": { "type": "string", "minLength": 1, "description": "z. B. „Trinkwasserinstallation“" },
+        "items": {
+          "type": "array",
+          "description": "Abschnitte ohne Positionen werden nicht angezeigt.",
+          "items": { "$ref": "#/$defs/item" }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["description", "quantity", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string", "minLength": 1, "description": "Materialbeschreibung, so wie aufgenommen. Keine Fabrikate erfinden." },
+        "dimension": { "type": "string", "description": "z. B. „20 mm“, „DN 50“, „16 mm x 1/2\"“. Leer, wenn nicht zutreffend." },
+        "quantity": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "type": "string", "minLength": 1, "description": "Stk., m, m², Rolle, Satz, Set, Pkg., kg, l, Kartusche …" },
+        "delivery_note": { "type": "boolean", "default": false, "description": "Position laut Lieferschein (Fabrikat/Artikelnummer siehe Lieferschein). Wird bei „siehe Lieferschein“ im Text automatisch gesetzt." },
+        "uncertain": { "type": "boolean", "default": false, "description": "Zuordnung oder Ausführung unklar → wird als PRÜFEN markiert und separat gelistet." },
+        "note": { "type": "string", "description": "Kurzer Hinweis zur Position (erscheint klein unter der Beschreibung)" },
+        "manufacturer": { "type": "string", "description": "Nur wenn bekannt" },
+        "article_number": { "type": "string", "description": "Nur wenn bekannt" }
+      }
+    }
+  }
+}

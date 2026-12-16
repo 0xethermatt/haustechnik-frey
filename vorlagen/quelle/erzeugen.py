@@ -1,6 +1,8 @@
-"""Erzeugt ausfüllbare PDF-Vorlagen (Angebot, Aufmaß) im Haustechnik-Frey-Design."""
+"""Erzeugt die ausfüllbare PDF-Vorlage „Angebot“ im Haustechnik-Frey-Design.
+
+    python quelle/erzeugen.py
+"""
 import re
-import sys
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -11,9 +13,10 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
-FONTS = Path(sys.argv[1])
-MARK_SVG = Path(sys.argv[2])
-OUT = Path(sys.argv[3])
+ASSETS = Path(__file__).resolve().parent.parent / 'assets'
+FONTS = ASSETS / 'fonts'
+MARK_SVG = ASSETS / 'logo-mark.svg'
+OUT = Path(__file__).resolve().parent.parent
 
 pdfmetrics.registerFont(TTFont('OS', str(FONTS / 'OpenSans-400.ttf')))
 pdfmetrics.registerFont(TTFont('OS-SB', str(FONTS / 'OpenSans-600.ttf')))
@@ -365,209 +368,6 @@ def angebot(path):
     c.save()
 
 
-# ---------- AUFMASS ----------
-def info_grid(c, top, items, cols=2):
-    colw = (CW / mm - 6) / cols
-    for i, (lab, name, h) in enumerate(items):
-        col = i % cols
-        row = i // cols
-        x = 25 + col * (colw + 6)
-        t = top + row * 11
-        label(c, x, t, lab)
-        field(c, name, x, t + 3.4, colw, h, size=9, multiline=h > 6, tooltip=lab)
-    return top + ((len(items) + cols - 1) // cols) * 11
-
-
-AM_COLS = [('Pos.', 11), ('Bauteil / Leistung / Ort', 64), ('Berechnung (z. B. 2 × 3,50)', 50), ('Menge', 22), ('Einheit', 18)]
-
-
-def aufmass(path):
-    c = canvas.Canvas(str(path), pagesize=A4)
-    c.setTitle('Aufmaß & Vor-Ort-Aufnahme – Haustechnik Frey')
-    c.setAuthor(FIRMA['name'])
-    c.setSubject('Aufmaßvorlage (ausfüllbar)')
-    pages = 3
-
-    # ---- Seite 1: Aufmaß ----
-    letterhead(c)
-    text(c, 25, 35, 'Aufmaß', font='OS-B', size=20, color=DEEP)
-    text(c, 25, 44, 'Mengenermittlung vor Ort – Grundlage für Angebot bzw. Abrechnung', size=8.5, color=MUTED)
-
-    t = 51
-    label(c, 25, t, 'Auftraggeber (Name, Anschrift, Telefon)')
-    field(c, 'am_kunde', 25, t + 3.4, 80, 19, multiline=True, size=9, tooltip='Auftraggeber')
-    label(c, 110, t, 'Bauvorhaben / Einsatzort')
-    field(c, 'am_bauvorhaben', 110, t + 3.4, 80, 8, multiline=True, size=9, tooltip='Bauvorhaben / Einsatzort')
-    label(c, 110, t + 13, 'Auftrags-Nr.')
-    field(c, 'am_auftrag_nr', 110, t + 16.4, 38, 6, size=9, tooltip='Auftrags-Nr.')
-    label(c, 152, t + 13, 'Datum')
-    field(c, 'am_datum', 152, t + 16.4, 38, 6, size=9, tooltip='Datum')
-
-    t = 77
-    label(c, 25, t, 'Aufgenommen von')
-    field(c, 'am_aufgenommen', 25, t + 3.4, 50, 6, size=9, tooltip='Aufgenommen von')
-    label(c, 80, t, 'Gewerk')
-    x = 80
-    for key, lab in [('wp', 'Wärmepumpe'), ('heizung', 'Heizung'), ('sanitaer', 'Sanitär'), ('bad', 'Bad'), ('solar', 'Solar')]:
-        x = checkbox(c, f'am_gewerk_{key}', x, t + 4.6, lab, font_size=8)
-
-    # Tabelle
-    t = 90
-    c.setFillColor(PURPLE)
-    c.roundRect(LEFT, Y(t, 7), CW, 7 * mm, 1.2 * mm, stroke=0, fill=1)
-    x = 25
-    for i, (h, w) in enumerate(AM_COLS):
-        if i == 3:
-            text(c, x + w - 1.8, t + 1.8, h, font='OS-B', size=7.8, color=colors.white, align='right')
-        else:
-            text(c, x + 1.8, t + 1.8, h, font='OS-B', size=7.8, color=colors.white)
-        x += w
-    rh = 8.2
-    rows = 18
-    for r in range(rows):
-        tt = t + 7 + r * rh
-        if r % 2 == 0:
-            c.setFillColor(TINT)
-            c.rect(LEFT, Y(tt, rh), CW, rh * mm, stroke=0, fill=1)
-        c.setStrokeColor(LINE)
-        c.setLineWidth(0.4)
-        c.line(LEFT, Y(tt + rh), RIGHT, Y(tt + rh))
-        x = 25
-        for i, (_, w) in enumerate(AM_COLS):
-            name = ['pos', 'bauteil', 'rechnung', 'menge', 'einheit'][i] + f'_am_{r + 1}'
-            field(c, name, x + 0.5, tt + 1.2, w - 1, rh - 2.4, size=8.6, box=False,
-                  value=str(r + 1) if i == 0 else '', align=2 if i == 3 else 0,
-                  tooltip=['Position', 'Bauteil / Leistung / Ort', 'Berechnung', 'Menge', 'Einheit'][i])
-            x += w
-    t = t + 7 + rows * rh + 5
-
-    c.setStrokeColor(INK)
-    c.setLineWidth(0.5)
-    c.line(25 * mm, Y(t + 12), 100 * mm, Y(t + 12))
-    c.line(115 * mm, Y(t + 12), 190 * mm, Y(t + 12))
-    text(c, 25, t + 13.4, 'Ort, Datum, Unterschrift Auftraggeber', size=7, color=MUTED)
-    text(c, 115, t + 13.4, 'Unterschrift Haustechnik Frey', size=7, color=MUTED)
-    text(c, 25, t, 'Aufmaß gemeinsam aufgenommen und anerkannt:', font='OS-SB', size=8.2)
-    footer(c, 1, pages, 'Aufmaß')
-    c.showPage()
-
-    # ---- Seite 2: Vor-Ort-Aufnahme Wärmepumpe ----
-    letterhead(c, compact=True)
-    text(c, RIGHT / mm, 9.5, 'Vor-Ort-Aufnahme Wärmepumpe', font='OS-B', size=12, color=DEEP, align='right')
-    text(c, RIGHT / mm, 15.5, 'Luft-Wasser-Wärmepumpe', size=8, color=MUTED, align='right')
-
-    def row_fields(top, specs):
-        """specs: Liste (label, name, breite_mm, einheit)"""
-        x = 25
-        for lab, name, w, unit in specs:
-            lw = c.stringWidth(lab, 'OS-SB', 7.2) / mm
-            uw = (1 + c.stringWidth(unit, 'OS', 8) / mm) if unit else 0
-            w = max(w, lw - uw)
-            label(c, x, top, lab)
-            field(c, name, x, top + 3.6, w, 6.4, size=9, tooltip=lab, align=2 if unit else 0)
-            if unit:
-                text(c, x + w + 1, top + 5.0, unit, size=8, color=MUTED)
-            x += w + uw + 5
-        assert x <= 191, (specs, x)
-        return top + 13
-
-    def checks(top, title, opts, start=25):
-        if title:
-            label(c, start, top, title)
-            top += 3.8
-        x = start
-        for key, lab in opts:
-            x = checkbox(c, key, x, top + 0.6, lab, font_size=8.2)
-        return top + 8
-
-    t = 26
-    section(c, t, 'Gebäude')
-    t = row_fields(t + 7.5, [('Baujahr', 'wp_baujahr', 20, ''), ('Wohnfläche', 'wp_wohnflaeche', 20, 'm²'),
-                             ('Beheizte Fläche', 'wp_beheizt', 20, 'm²'), ('Personen im Haushalt', 'wp_personen', 18, ''),
-                             ('Fenster (Baujahr)', 'wp_fenster', 22, '')])
-    t = checks(t, 'Dämmzustand', [('wp_daemm_unsaniert', 'unsaniert'), ('wp_daemm_teil', 'teilsaniert'),
-                                   ('wp_daemm_saniert', 'saniert / Neubau'), ('wp_energieausweis', 'Energieausweis vorhanden')])
-
-    t += 3.5
-    section(c, t, 'Bestandsheizung')
-    t = checks(t + 7.5, 'Energieträger', [('wp_alt_oel', 'Öl'), ('wp_alt_gas', 'Gas'), ('wp_alt_strom', 'Strom / Nachtspeicher'),
-                                           ('wp_alt_holz', 'Holz / Pellets'), ('wp_alt_sonst', 'Sonstiges')])
-    t = row_fields(t, [('Hersteller / Typ', 'wp_alt_typ', 52, ''), ('Baujahr', 'wp_alt_baujahr', 18, ''),
-                       ('Leistung', 'wp_alt_kw', 16, 'kW'), ('Verbrauch / Jahr', 'wp_alt_verbrauch', 30, 'l · m³ · kWh')])
-    t = checks(t, 'Warmwasser', [('wp_ww_heizung', 'über Heizung'), ('wp_ww_elektrisch', 'elektrisch / Durchlauferhitzer'),
-                                  ('wp_ww_solar', 'Solarthermie vorhanden')])
-
-    t += 3.5
-    section(c, t, 'Wärmeübergabe')
-    t = checks(t + 7.5, None, [('wp_fbh', 'Fußbodenheizung'), ('wp_hk', 'Heizkörper'), ('wp_gemischt', 'gemischt'),
-                                ('wp_hk_erneuern', 'Heizkörpertausch prüfen')])
-    t = row_fields(t, [('Max. Vorlauftemperatur', 'wp_vorlauf', 18, '°C'), ('Anzahl Heizkörper', 'wp_hk_anzahl', 18, ''),
-                       ('Heizkreise', 'wp_heizkreise', 16, ''), ('Bemerkung', 'wp_uebergabe_notiz', 52, '')])
-
-    t += 3.5
-    section(c, t, 'Außengerät')
-    t = checks(t + 7.5, 'Aufstellort', [('wp_aufst_boden', 'Boden / Garten'), ('wp_aufst_wand', 'Wandkonsole'),
-                                         ('wp_aufst_dach', 'Flachdach / Garage'), ('wp_fundament_neu', 'Fundament neu')])
-    t = row_fields(t, [('Abstand Grundstücksgrenze', 'wp_abst_grenze', 16, 'm'), ('Abstand Nachbarfenster', 'wp_abst_fenster', 16, 'm'),
-                       ('Leitungsweg außen – innen', 'wp_leitung', 16, 'm'), ('Wanddurchbruch Ø / Wandstärke', 'wp_kernbohrung', 26, 'mm / cm')])
-    t = checks(t, 'Kondensat', [('wp_kond_sicker', 'Versickerung / Kiesbett'), ('wp_kond_kanal', 'Kanalanschluss'),
-                                 ('wp_kond_klaeren', 'noch klären')])
-
-    t += 3.5
-    section(c, t, 'Technikraum')
-    t = row_fields(t + 7.5, [('Raum', 'wp_raum', 32, ''), ('Stellfläche B × T', 'wp_stellflaeche', 26, 'cm'),
-                             ('Raumhöhe', 'wp_raumhoehe', 16, 'cm'), ('Türbreite', 'wp_tuerbreite', 16, 'cm')])
-    t = checks(t, None, [('wp_speicher', 'Warmwasserspeicher'), ('wp_puffer', 'Pufferspeicher'),
-                          ('wp_altanlage_raus', 'Demontage / Entsorgung Altanlage'), ('wp_tank_raus', 'Tank entsorgen')])
-
-    t += 3.5
-    section(c, t, 'Elektro')
-    t = checks(t + 7.5, 'Zählerschrank', [('wp_zs_platz', 'Platz für WP-Zähler'), ('wp_zs_tausch', 'Umbau / Tausch nötig'),
-                                           ('wp_zs_pruefen', 'Elektriker prüft'), ('wp_pv', 'PV-Anlage vorhanden')])
-    t = row_fields(t, [('Netzbetreiber', 'wp_netzbetreiber', 40, ''), ('Hausanschluss', 'wp_hausanschluss', 16, 'A'),
-                       ('PV-Leistung', 'wp_pv_kwp', 16, 'kWp'), ('Kabelweg Zähler – WP', 'wp_kabelweg', 16, 'm')])
-    footer(c, 2, pages, 'Aufmaß')
-    c.showPage()
-
-    # ---- Seite 3: Fotos, Skizze, Notizen ----
-    letterhead(c, compact=True)
-    text(c, RIGHT / mm, 9.5, 'Vor-Ort-Aufnahme Wärmepumpe', font='OS-B', size=12, color=DEEP, align='right')
-    text(c, RIGHT / mm, 15.5, 'Fotos · Skizze · Notizen', size=8, color=MUTED, align='right')
-    t = 26
-    section(c, t, 'Fotos gemacht')
-    opts = [('foto_aufstellort', 'Aufstellort außen'), ('foto_fassade', 'Fassade / Leitungsweg'), ('foto_heizraum', 'Heizraum gesamt'),
-            ('foto_typenschild', 'Typenschild Altanlage'), ('foto_zaehler', 'Zählerschrank (offen)'), ('foto_hk', 'Heizkörper / Verteiler'),
-            ('foto_tank', 'Tank / Lagerraum'), ('foto_zugang', 'Zugang / Transportweg')]
-    for i, (k, lab) in enumerate(opts):
-        checkbox(c, k, 25 + (i % 4) * 41.5, t + 8 + (i // 4) * 6.5, lab, font_size=7.8)
-    t += 23
-    section(c, t, 'Skizze (Grundriss, Aufstellort, Leitungsweg, Abstände)')
-    gt, gh = t + 7.5, 112
-    c.setFillColor(colors.white)
-    c.setStrokeColor(LINE)
-    c.setLineWidth(0.6)
-    c.roundRect(LEFT, Y(gt, gh), CW, gh * mm, 1.5 * mm, stroke=1, fill=1)
-    c.setStrokeColor(HexColor('#ECE5F0'))
-    c.setLineWidth(0.3)
-    step = 5
-    xx = 25 + step
-    while xx < RIGHT / mm - 0.5:
-        c.line(xx * mm, Y(gt + 0.4), xx * mm, Y(gt + gh - 0.4))
-        xx += step
-    yy = gt + step
-    while yy < gt + gh - 0.5:
-        c.line(LEFT + 0.4 * mm, Y(yy), RIGHT - 0.4 * mm, Y(yy))
-        yy += step
-    text(c, RIGHT / mm - 2, gt + gh - 4.2, '1 Kästchen = ______ m', size=6.8, color=MUTED, align='right')
-
-    t = gt + gh + 5
-    section(c, t, 'Notizen / Kundenwünsche / offene Punkte')
-    field(c, 'notizen', 25, t + 7.5, CW / mm, 268 - (t + 7.5) - 6, multiline=True, size=9, tooltip='Notizen')
-    footer(c, 3, pages, 'Aufmaß')
-    c.showPage()
-    c.save()
-
-
 def finalize(raw, final):
     from pypdf import PdfReader, PdfWriter
     from pypdf.generic import NameObject, NumberObject, TextStringObject
@@ -594,13 +394,11 @@ def finalize(raw, final):
 
 OUT.mkdir(parents=True, exist_ok=True)
 angebot(OUT / 'raw_angebot.pdf')
-aufmass(OUT / 'raw_aufmass.pdf')
 finalize(OUT / 'raw_angebot.pdf', OUT / 'Frey_Angebot_Vorlage.pdf')
-finalize(OUT / 'raw_aufmass.pdf', OUT / 'Frey_Aufmass_Vorlage.pdf')
 import json
 from pypdf import PdfReader
 doku = {}
-for art, datei in (('angebot', 'Frey_Angebot_Vorlage.pdf'), ('aufmass', 'Frey_Aufmass_Vorlage.pdf')):
+for art, datei in (('angebot', 'Frey_Angebot_Vorlage.pdf'),):
     felder = {}
     for name, f in PdfReader(str(OUT / datei)).get_fields().items():
         if re.search(r'_(am_)?\d+$', name):
