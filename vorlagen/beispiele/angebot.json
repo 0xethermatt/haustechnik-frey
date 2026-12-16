@@ -1,0 +1,19 @@
+{
+  "empfaenger": "Familie Beispiel\nMusterweg 1\n89129 Langenau",
+  "angebot_nr": "A-2026-001",
+  "datum": "16.12.2026",
+  "kunden_nr": "K-1001",
+  "bauvorhaben": "Heizungstausch",
+  "ansprechpartner": "Andreas Frey",
+  "telefon": "07345 3286",
+  "gueltig_bis": "13.01.2027",
+  "betreff": "Lieferung und Montage einer Luft-Wasser-Wärmepumpe",
+  "positionen": [
+    { "menge": 1, "einheit": "Stk", "text": "Luft-Wasser-Wärmepumpe (Beispielposition), Außengerät inkl. Inneneinheit, Regelung und Inbetriebnahme", "ep": 1000.00 },
+    { "menge": 1, "einheit": "psch", "text": "Fundament für Außengerät erstellen, Kondensatablauf herstellen", "ep": 100.00 },
+    { "menge": 12, "einheit": "m", "text": "Hydraulische Verbindungsleitung, gedämmt, inkl. Wanddurchführung", "ep": 10.00 },
+    { "menge": 8, "einheit": "Std", "text": "Demontage und fachgerechte Entsorgung der Altanlage", "ep": 50.00 }
+  ],
+  "mwst_satz": 19,
+  "lohnanteil": 400.00
+}
