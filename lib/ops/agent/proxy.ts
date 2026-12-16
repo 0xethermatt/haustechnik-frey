@@ -1,4 +1,3 @@
-import { timingSafeEqual } from 'node:crypto'
 import { AGENT_READONLY_TABLES, AGENT_RPCS, AGENT_TABLES, DEFAULT_LIMIT, MAX_LIMIT } from './config'
 
 export function isAgentTable(name: string): boolean {
@@ -13,16 +12,14 @@ export function isReadonlyTable(name: string): boolean {
   return AGENT_READONLY_TABLES.includes(name)
 }
 
-export function keysMatch(provided: string | null, expected: string | undefined): boolean {
-  if (!provided || !expected || expected.length < 32) return false
-  const a = Buffer.from(provided)
-  const b = Buffer.from(expected)
-  return a.length === b.length && timingSafeEqual(a, b)
-}
-
-export function bearerToken(header: string | null): string | null {
-  const match = /^Bearer\s+(.+)$/i.exec(header ?? '')
-  return match ? match[1].trim() : null
+/** Liest „Authorization: Basic base64(E-Mail:Passwort)“. */
+export function parseBasicAuth(header: string | null): { email: string; password: string } | null {
+  const match = /^Basic\s+(.+)$/i.exec(header ?? '')
+  if (!match) return null
+  const decoded = Buffer.from(match[1].trim(), 'base64').toString('utf8')
+  const i = decoded.indexOf(':')
+  if (i < 1 || i === decoded.length - 1) return null
+  return { email: decoded.slice(0, i).trim().toLowerCase(), password: decoded.slice(i + 1) }
 }
 
 const RESERVED = new Set(['select', 'order', 'limit', 'offset'])

@@ -1,27 +1,23 @@
 # KI-Agent-Zugang (GPT / andere Agenten)
 
-Der Agent arbeitet über `/api/agent/v1/…` als eigener Benutzer **„KI-Agent“ mit Büro-Rolle**. Es gelten die Zeilenrechte und
+Der Agent arbeitet über `/api/agent/v1/…` (Basic-Auth) als eigener Benutzer **„KI-Agent“ mit Büro-Rolle**. Es gelten die Zeilenrechte und
 Prüfregeln der Datenbank wie für das Büro. Jede Änderung steht im Änderungsprotokoll unter diesem Benutzer.
 
 **Möglich:** Lesen und Ändern von Kunden, Einsatzorten, Aufträgen, Zuweisungen, Berichten (über Funktionen), Zeiten,
 Arbeitstagen, Fehlzeiten, Mitarbeitern (lesen), Katalog. Das Änderungsprotokoll ist nur lesbar.
 **Nicht möglich:** Löschen, Benutzer- und Rechteverwaltung, Backup/Konfiguration.
 
-## Einrichtung (einmalig)
-1. In der Plattform unter **Benutzer** einen Benutzer „KI-Agent“ mit Rolle **Büro** anlegen (eigene Adresse, z. B. `agent@…`).
-   Passwort über den Einladungslink setzen (lang, zufällig).
-2. In Vercel (Project → Settings → Environment Variables, Production) drei Werte setzen und neu deployen:
-   - `AGENT_EMAIL` – E-Mail des Agent-Benutzers
-   - `AGENT_PASSWORD` – dessen Passwort
-   - `AGENT_API_KEY` – zufälliger Schlüssel, mindestens 32 Zeichen (z. B. `openssl rand -hex 32`)
-3. Im Custom GPT unter **Actions**: Schema von `https://<domain>/api/agent/v1/openapi.json` importieren,
-   Authentifizierung **API-Schlüssel → Bearer** mit `AGENT_API_KEY`.
+## Einrichtung (einmalig, ca. 5 Minuten, kein Deploy nötig)
+1. In der Plattform unter **Benutzer** einen Benutzer anlegen: Name **„KI-Agent“** (genau so), Rolle **Büro**, eigene E-Mail-Adresse.
+   Den Einladungslink öffnen und ein langes, zufälliges Passwort setzen.
+2. Im Custom GPT unter **Actions**: Schema von `https://<domain>/api/agent/v1/openapi.json` importieren,
+   Authentifizierung **Basic** mit E-Mail und Passwort des Agent-Benutzers.
 
-Ohne diese Variablen antwortet die Schnittstelle mit 503 (ausgeschaltet).
+Nur Konten mit dem Namen „KI-Agent“ und der Rolle Büro werden akzeptiert; normale Konten funktionieren an der Schnittstelle nicht.
 
-## Sperren / Schlüssel tauschen
-- Sofort sperren: `AGENT_API_KEY` in Vercel löschen oder ändern und neu deployen, oder den Benutzer unter **Benutzer** deaktivieren.
-- Neuen Schlüssel im GPT eintragen.
+## Sperren / Passwort tauschen
+- Sofort sperren: Benutzer „KI-Agent“ unter **Benutzer** deaktivieren (wirkt nach spätestens 5 Minuten).
+- Passwort tauschen: „Passwort vergessen“ für den Agent-Benutzer und das neue Passwort im GPT eintragen.
 
 ## Aufrufe
 - `GET /api/agent/v1/rest/{tabelle}?select=…&where=status=eq.offen&order=…&limit=…`

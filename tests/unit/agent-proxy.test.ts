@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bearerToken, buildQuery, hasRowFilter, isAgentRpc, isAgentTable, isReadonlyTable, keysMatch } from '@/lib/ops/agent/proxy'
-
-const KEY = 'k'.repeat(40)
+import { buildQuery, hasRowFilter, isAgentRpc, isAgentTable, isReadonlyTable, parseBasicAuth } from '@/lib/ops/agent/proxy'
 
 describe('Agent-Schnittstelle', () => {
   it('erlaubt nur freigegebene Tabellen und Funktionen', () => {
@@ -12,14 +10,10 @@ describe('Agent-Schnittstelle', () => {
     expect(isReadonlyTable('aenderungsprotokoll')).toBe(true)
   })
 
-  it('prüft den Schlüssel und lehnt zu kurze oder falsche ab', () => {
-    expect(keysMatch(KEY, KEY)).toBe(true)
-    expect(keysMatch(KEY + 'x', KEY)).toBe(false)
-    expect(keysMatch(null, KEY)).toBe(false)
-    expect(keysMatch('kurz', 'kurz')).toBe(false)
-    expect(keysMatch('x', undefined)).toBe(false)
-    expect(bearerToken(`Bearer ${KEY}`)).toBe(KEY)
-    expect(bearerToken('Basic abc')).toBeNull()
+  it('liest Basic-Auth und lehnt Unbrauchbares ab', () => {
+    const enc = (v: string) => `Basic ${Buffer.from(v).toString('base64')}`
+    expect(parseBasicAuth(enc('Agent@Frey.de:pa:ss'))).toEqual({ email: 'agent@frey.de', password: 'pa:ss' })
+    for (const h of [null, 'Bearer abc', enc('nur-name'), enc('name:'), enc(':pw')]) expect(parseBasicAuth(h)).toBeNull()
   })
 
   it('baut Filter, begrenzt das Limit und erkennt fehlende Filter', () => {

@@ -1,7 +1,7 @@
 import { AGENT_RPCS, AGENT_TABLES, MAX_LIMIT } from './config'
 
 export function agentOpenApi(serverUrl: string) {
-  const bearer = [{ bearerAuth: [] }]
+  const basic = [{ basicAuth: [] }]
   return {
     openapi: '3.1.0',
     info: {
@@ -14,8 +14,8 @@ export function agentOpenApi(serverUrl: string) {
         'Berichte werden nur über die Funktionen arbeitsbericht_speichern (p: JSON) und arbeitsbericht_pruefen (approve | request_correction) geändert.',
     },
     servers: [{ url: serverUrl }],
-    components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
-    security: bearer,
+    components: { securitySchemes: { basicAuth: { type: 'http', scheme: 'basic' } } },
+    security: basic,
     paths: {
       '/api/agent/v1/rest/{table}': {
         get: {
