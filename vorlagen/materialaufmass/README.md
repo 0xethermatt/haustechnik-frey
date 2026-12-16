@@ -5,6 +5,18 @@ Daten kommen als JSON, das Design steckt ausschließlich in `layout.py`. Neue Ba
 
 **Nur Material.** Keine Preise, Stundensätze, Arbeitszeiten oder Rabatte – solche Felder oder Texte werden abgelehnt.
 
+## Mastervorlage für Agenten
+
+Für Agenten gibt es **ein** Paket, das immer gleich ausgeführt wird:
+`dist/Frey_Materialaufmass_Master_v1.0.zip` (Code, Schrift, Logo, Schema, Beispiel, `MASTER-ANWEISUNG.md`, `SKILL.md`).
+
+- **ChatGPT / Custom GPT:** Inhalt von `MASTER-ANWEISUNG.md` in die *Instructions* kopieren, ZIP als *Knowledge* hochladen, *Code Interpreter* einschalten.
+- **Claude:** ZIP als Skill hochladen (enthält `SKILL.md`) oder `MASTER-ANWEISUNG.md` als Projektanweisung + ZIP als Projektdatei.
+- **Andere Agenten:** ZIP bereitstellen, `MASTER-ANWEISUNG.md` als Systemanweisung.
+
+Änderungen an Vorlage oder Anweisung: hier im Repo vornehmen, `VORLAGE_VERSION` in `materialaufmass.py` erhöhen,
+`python paket_bauen.py` ausführen und das neue ZIP beim Agenten austauschen. Jedes PDF trägt die Vorlagenversion im Prüfvermerk.
+
 ## Dateien
 
 | Datei | Zweck |
@@ -13,14 +25,19 @@ Daten kommen als JSON, das Design steckt ausschließlich in `layout.py`. Neue Ba
 | `layout.py` | Design: Farben, Schriften, Kopf-/Fußzeile, Tabellen (einzige Stelle für Gestaltungsänderungen) |
 | `schema.json` | JSON-Schema der Eingabedaten |
 | `beispiele/schlingmann-badsanierung.json` | Beispiel (Mengen sind Beispielwerte) |
+| `MASTER-ANWEISUNG.md` | Verbindliche Arbeitsanweisung für Agenten |
+| `paket_bauen.py` / `dist/` | Baut das Master-ZIP |
 | `../assets/` | Logo (`logo-mark.svg`) und Schrift (Open Sans) |
 
 ## Verwendung
 
 ```bash
 pip install reportlab          # einmalig
-python materialaufmass.py beispiele/schlingmann-badsanierung.json Materialaufmass_Schlingmann.pdf
+python materialaufmass.py beispiele/schlingmann-badsanierung.json ausgabe/   # Standard-Dateiname
+python materialaufmass.py beispiele/schlingmann-badsanierung.json mein.pdf    # eigener Dateiname
 ```
+
+Standard-Dateiname: `Materialaufmass_<Bauvorhaben>_<JJJJ-MM-TT>[_<Aufmaßnummer>].pdf`.
 
 - Ausgabe auf stdout: Prüfprotokoll als JSON (`pruefungen`, `warnungen`, `hinweise`, `gesamtliste`).
 - **Fehler** (Pflichtfeld fehlt, Menge ≤ 0, Preis-/Stundenangaben, unbekannte Felder) → kein PDF, Exit-Code 1.
@@ -36,7 +53,7 @@ python materialaufmass.py beispiele/schlingmann-badsanierung.json Materialaufmas
   "date": "2026-12-04",
   "site_address": "optional", "measurement_number": "optional", "recorded_by": "optional", "remarks": "optional",
   "sections": [
-    { "number": "01", "title": "Trinkwasserinstallation", "items": [
+    { "title": "Trinkwasserinstallation", "items": [
       { "description": "Geberit Mepla Rohr", "dimension": "20 mm", "quantity": 7, "unit": "m" },
       { "description": "Geberit Duschrinne – siehe Lieferschein", "quantity": 1, "unit": "Stk", "delivery_note": true },
       { "description": "Übergangsstück auf Bestand", "dimension": "DN 100", "quantity": 1, "unit": "Stk",
@@ -48,7 +65,11 @@ python materialaufmass.py beispiele/schlingmann-badsanierung.json Materialaufmas
 
 ## Regeln, die automatisch umgesetzt werden
 
-- Abschnitte ohne Positionen werden nicht angezeigt; Nummern fehlen → fortlaufend `01`, `02`, …
+- **Standardkatalog** (feste Reihenfolge): Trinkwasserinstallation · Abwasserinstallation · Sanitärobjekte & Armaturen ·
+  Befestigungsmaterial · Heizung / Fußbodenheizung · Wärmepumpe / Wärmeerzeuger · Nachisolierungsarbeiten ·
+  Dicht- und Verbrauchsmaterial · Sonstiges. Kurzformen („Heizung“, „Isolierung“ …) werden auf den Standardtitel gebracht,
+  doppelte Abschnitte zusammengelegt, unbekannte Titel als Warnung gemeldet (stehen vor „Sonstiges“).
+- Nummern vergibt immer die Vorlage, fortlaufend nach Katalog; Abschnitte ohne Positionen werden nicht angezeigt.
 - Einheiten werden vereinheitlicht (`stk`/`Stück` → `Stk.`, `lfm` → `m`, `paket` → `Pkg.` …), Dimensionen ebenso (`20mm` → `20 mm`, `DN50` → `DN 50`).
 - **Gesamtliste:** zusammengefasst wird nur bei gleicher Bezeichnung, gleicher Dimension, gleicher Einheit und gleichem Fabrikat/Artikelnummer.
   Unterschiedliche Dimensionen bleiben immer getrennt; ähnliche Schreibweisen werden nicht zusammengeführt, sondern als Warnung gemeldet.

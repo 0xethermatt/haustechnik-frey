@@ -16,7 +16,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle
 
-ASSETS = Path(__file__).resolve().parent.parent / 'assets'
+_HERE = Path(__file__).resolve().parent
+ASSETS = next(p for p in (_HERE / 'assets', _HERE.parent / 'assets') if (p / 'logo-mark.svg').exists())
 
 # ---------- Grundwerte ----------
 PAGE = A4

@@ -2,6 +2,7 @@
 """Materialaufmaß als PDF aus JSON erzeugen (Frey Haustechnik).
 
     python materialaufmass.py aufmass.json ausgabe.pdf [--streng]
+    python materialaufmass.py aufmass.json ausgabeordner/      (Dateiname wird standardisiert vergeben)
 
 Ablauf: Daten prüfen → normalisieren → Gesamtliste bilden → Qualitätskontrolle → PDF.
 Bei Fehlern wird kein PDF geschrieben (Exit-Code 1). --streng bricht zusätzlich bei Warnungen ab.
@@ -22,6 +23,34 @@ from reportlab.platypus import KeepTogether, Paragraph
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import layout as L  # noqa: E402
+
+VORLAGE_VERSION = '1.0'
+
+# Standardkatalog: feste Reihenfolge und Schreibweise der Installationsabschnitte.
+# Nummern werden immer automatisch in dieser Reihenfolge vergeben (nur belegte Abschnitte).
+KATALOG = [
+    ('Trinkwasserinstallation', ['trinkwasser', 'trinkwasserleitung', 'wasserinstallation', 'twinstallation']),
+    ('Abwasserinstallation', ['abwasser', 'abwasserleitung', 'entwaesserung', 'entwässerung']),
+    ('Sanitärobjekte & Armaturen', ['sanitaerobjekte', 'sanitärobjekte', 'armaturen', 'sanitaerobjekteundarmaturen',
+                                    'sanitärobjekteundarmaturen', 'keramik', 'vorwandinstallation']),
+    ('Befestigungsmaterial', ['befestigung', 'befestigungen', 'montagematerial']),
+    ('Heizung / Fußbodenheizung', ['heizung', 'fussbodenheizung', 'fußbodenheizung', 'heizungfussbodenheizung',
+                                   'heizungsinstallation', 'heizkoerper', 'heizkörper']),
+    ('Wärmepumpe / Wärmeerzeuger', ['waermepumpe', 'wärmepumpe', 'waermeerzeuger', 'wärmeerzeuger', 'heizungsanlage']),
+    ('Nachisolierungsarbeiten', ['nachisolierung', 'isolierung', 'daemmung', 'dämmung', 'rohrdaemmung', 'rohrdämmung']),
+    ('Dicht- und Verbrauchsmaterial', ['dichtmaterial', 'verbrauchsmaterial', 'kleinmaterial', 'dichtundverbrauchsmaterial']),
+    ('Sonstiges', ['sonstige', 'sonstigesmaterial', 'diverses']),
+]
+
+
+def katalog_titel(title):
+    """Liefert (Rang, Standardtitel) oder (None, Originaltitel) für unbekannte Abschnitte."""
+    k = re.sub(r'[^0-9a-zäöüß]', '', title.casefold())
+    for rank, (name, aliases) in enumerate(KATALOG):
+        if k == re.sub(r'[^0-9a-zäöüß]', '', name.casefold()) or k in aliases:
+            return rank, name
+    return None, title
+
 
 TOP_KEYS = {'company', 'document_type', 'project', 'customer', 'site_address', 'date',
             'measurement_number', 'recorded_by', 'remarks', 'sections'}
@@ -129,7 +158,7 @@ def load(data, report):
     if errors:
         raise DatenFehler('; '.join(errors))
 
-    sections, auto = [], 0
+    sections = []
     for si, s in enumerate(data['sections'], 1):
         where = f'Abschnitt {si}'
         bad = set(s) - SECTION_KEYS
@@ -141,10 +170,9 @@ def load(data, report):
         if not items:
             report['hinweise'].append(f'{where} „{s.get("title", "")}“ ohne Positionen – wird nicht angezeigt')
             continue
-        auto += 1
-        sec = Section(str(s.get('number') or f'{auto:02d}').strip(), str(s.get('title', '')).strip())
+        sec = Section('', str(s.get('title', '')).strip())
         for ii, it in enumerate(items, 1):
-            w = f'{where} ({sec.number}), Position {ii}'
+            w = f'{where} „{sec.title}“, Position {ii}'
             bad = set(it) - ITEM_KEYS
             if bad:
                 errors.append(f'{w}: unzulässige Felder {", ".join(sorted(bad))} (keine Preise/Stunden)')
@@ -182,14 +210,35 @@ def load(data, report):
         if FORBIDDEN.search(s):
             errors.append(f'{path}: „{s}“ enthält Preis- oder Zeitangaben – nicht zulässig im Materialaufmaß')
 
-    nums = [s.number for s in sections]
-    for n in sorted({n for n in nums if nums.count(n) > 1}):
-        report['warnungen'].append(f'Abschnittsnummer {n} mehrfach vergeben')
     if errors:
         raise DatenFehler('\n'.join(errors))
     if not sections:
         raise DatenFehler('Keine Abschnitte mit Positionen vorhanden')
-    return sections
+    return standardisieren(sections, report)
+
+
+def standardisieren(sections, report):
+    """Abschnitte auf den Standardkatalog abbilden, gleichnamige zusammenlegen, sortieren und nummerieren."""
+    merged = OrderedDict()
+    for sec in sections:
+        rank, title = katalog_titel(sec.title)
+        if rank is None:
+            report['warnungen'].append(f'Abschnitt „{sec.title}“ ist nicht im Standardkatalog – bitte Katalogtitel verwenden')
+            rank = KATALOG.index(KATALOG[-1]) - 0.5  # vor „Sonstiges“
+        elif title != sec.title:
+            report['hinweise'].append(f'Abschnitt „{sec.title}“ → Standardtitel „{title}“')
+        if title in merged:
+            report['hinweise'].append(f'Abschnitt „{title}“ mehrfach angegeben – zusammengelegt')
+            merged[title][1].items += sec.items
+        else:
+            sec.title = title
+            merged[title] = (rank, sec)
+    ordered = [sec for _, sec in sorted(merged.values(), key=lambda rs: rs[0])]
+    for n, sec in enumerate(ordered, 1):
+        sec.number = f'{n:02d}'
+        for it in sec.items:
+            it.section = sec.number
+    return ordered
 
 
 # ---------- Gesamtliste ----------
@@ -361,7 +410,7 @@ def build(data, sections, by_cat, out, report):
     vermerk = Paragraph(
         f'Automatisch geprüft am {date.today():%d.%m.%Y}: {n_items} Positionen in {len(sections)} Abschnitten, '
         f'{n_tot} Zeilen in der Gesamtliste, Mengen mit den Einzelabschnitten abgeglichen. '
-        f'Enthält keine Preise und keine Arbeitszeiten.', st['small'])
+        f'Enthält keine Preise und keine Arbeitszeiten. Vorlage Materialaufmaß v{VORLAGE_VERSION}.', st['small'])
     parts = []
     for heading, num, lst, hint in blocks:
         if lst:
@@ -375,13 +424,26 @@ def build(data, sections, by_cat, out, report):
             story.append(L.gap(6))
 
     doc = L.make_doc(out, title=f'{title} – {project}', author=data.get('company') or L.FIRMA['name'],
-                     subject='Materialaufmaß', creator='Frey Haustechnik – Vorlage Materialaufmaß')
+                     subject='Materialaufmaß', creator=f'Frey Haustechnik – Vorlage Materialaufmaß v{VORLAGE_VERSION}')
     doc.build(story, canvasmaker=L.page_canvas(title, header_right, footer_right))
+
+
+def dateiname(data):
+    """Standard-Dateiname: Materialaufmass_<Bauvorhaben>_<JJJJ-MM-TT>[_<Aufmaßnummer>].pdf"""
+    tr = str.maketrans({'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue', 'ß': 'ss'})
+    slug = lambda s: re.sub(r'[^A-Za-z0-9]+', '-', str(s).translate(tr)).strip('-')[:60]
+    try:
+        d = parse_date(data.get('date', ''))
+        teil = f'{d:%Y-%m-%d}'
+    except DatenFehler:
+        teil = 'ohne-Datum'
+    nr = f'_{slug(data["measurement_number"])}' if data.get('measurement_number') else ''
+    return f'Materialaufmass_{slug(data.get("project", "Bauvorhaben"))}_{teil}{nr}.pdf'
 
 
 def erzeugen(data, out):
     """Programmatischer Einstieg: gibt das Prüfprotokoll zurück, wirft DatenFehler bei Fehlern."""
-    report = {'datei': str(out), 'warnungen': [], 'hinweise': []}
+    report = {'vorlage_version': VORLAGE_VERSION, 'datei': str(out), 'warnungen': [], 'hinweise': []}
     sections = load(data, report)
     by_cat = consolidate(sections, report)
     build(data, sections, by_cat, out, report)
@@ -397,14 +459,18 @@ def main():
     if len(args) != 2:
         raise SystemExit(__doc__)
     data = json.loads(Path(args[0]).read_text(encoding='utf-8'))
+    out = Path(args[1])
+    if args[1].endswith(('/', '\\')) or out.is_dir():
+        out.mkdir(parents=True, exist_ok=True)
+        out = out / dateiname(data)
     try:
-        report = erzeugen(data, Path(args[1]))
+        report = erzeugen(data, out)
     except DatenFehler as e:
         print(json.dumps({'fehler': str(e).split('\n')}, ensure_ascii=False, indent=2))
         sys.exit(1)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if '--streng' in sys.argv and report['warnungen']:
-        Path(args[1]).unlink(missing_ok=True)
+        out.unlink(missing_ok=True)
         sys.exit(2)
 
 
